@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finitistic Dimension Realisation by Two-Sided-Basic Indecomposable Bimodules (MathOverflow 320543)"
+  description: >-
+    Self-contained Lean 4 disproof over every field k of MathOverflow question
+    320543 (Finitistic dimension via a bimodule, posed by Mare on January 10,
+    2019), accompanied by paper/mathoverflow_320543.tex. Introduces a
+    four-parameter family of connected split-basic radical-square-zero bound
+    quiver algebras ChainAlg k d_1 d_2 q_1 q_2 of dimension
+    2 * (d_1 + d_2) + 3 + q_1 + q_2 with opposite-algebra duality and
+    findim = Findim = d_1 on the left and d_2 on the right, classifies all
+    indecomposable modules of finite projective dimension of arbitrary
+    cardinality for d_1 >= 2 into 2 * d_1 + d_2 + 4 finite-dimensional modules,
+    proves the exact q_1 = q_2 (direct) and d_1 = d_2 and q_1 = q_2 (cross)
+    realisation dichotomies for d_1, d_2 >= 2 (yielding a 14-dimensional
+    symmetric counterexample ChainAlg k 2 2 2 1 with findim = Findim = 2 on
+    both sides), establishes balanced corner rigidity and two-sided failure of
+    faithfulness and generalised Miyashita tilting for d_1, d_2, q >= 2
+    (including self-opposite algebras ChainAlg k d d q q), and proves full
+    hypothesis sharpness via the zero-finitistic-dimension regular bimodule, a
+    (2 + q_1 + q_2)-dimensional decomposable two-sided-basic realiser, a
+    (1 + q_1) * (1 + q_2)-dimensional indecomposable non-basic Rickard tensor
+    realiser, and a self-dual (10 + q_1 + q_2)-dimensional realising bridge
+    bimodule over ChainAlg k 1 1 q_1 q_2 for all q_1, q_2 >= 1.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.RT", "math.RA"]
+  msc2020: ["16E10", "16G10", "16D20", "16G20", "18G20"]
+
+sources:
+  - title: "Finitistic Dimension Realisation by Two-Sided-Basic Indecomposable Bimodules"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_320543.tex"
+    relationship: "other"
+    note: "Original negative resolution of MathOverflow question 320543 (both the two-sided-basic indecomposable bimodule existence question and its tilting strengthening) over every field k, together with the complete four-parameter dichotomy, arbitrary-cardinality FinPd classification, balanced corner rigidity, and d_1 = d_2 = 1 bridge bimodule; formalized in Mathoverflow320543.lean with exposition in paper/mathoverflow_320543.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Finitistic dimension via a bimodule"
+    authors:
+      - "Mare"
+    type: "forum-post"
+    location: "https://mathoverflow.net/questions/320543"
+    relationship: "background"
+    note: "Source MathOverflow question 320543 (asked January 10, 2019; edited January 10, 2019 noting an observation of Jeremy Rickard on non-basic tensor-product bimodules), asking whether every connected finite-dimensional basic algebra A admits an indecomposable two-sided-basic (A, A)-bimodule realising the little finitistic dimensions of A and A^op as its one-sided projective dimensions, and whether such a bimodule can always be chosen to be tilting on each side."
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete, self-contained universe-polymorphic formalization over 21 Mathlib
+    imports (8 public imports and 13 implementation imports) of all 26 public
+    definitions, structures, inductives, and instances and all 19 exported
+    theorems, resolving both one-sided projective-dimension pairings and the
+    tilting strengthening of MathOverflow 320543 over every field k, with full
+    hypothesis-sharpness constructions at findim = 0, dropped indecomposability,
+    dropped basicness, and the threshold d_1 = d_2 = 1.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent kernel and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 320543 (posed by Mare, January 10, 2019); formalized from first principles without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents developed the proofs and Lean 4 formalization in Mathoverflow320543.lean and prepared paper/mathoverflow_320543.tex."
+
+fidelity:
+  divergences: >-
+    None. Mathoverflow320543.finitisticDimension, bigFinitisticDimension,
+    IsIndecomposable, IsBasicModule, IsConnectedRing, leftRestrict, and
+    rightRestrict formalize the standard homological and enveloping-algebra
+    definitions directly on Mathlib ModuleCat and CategoryTheory.projectiveDimension;
+    both one-sided pairings (IsDirectRealisingBimodule and IsCrossRealisingBimodule)
+    are formalized explicitly and simultaneously refuted for nontrivial connected
+    finite-dimensional left- and right-basic algebras in
+    not_every_connected_basic_algebra_realises (explicit Nontrivial A hypothesis
+    excluding the zero ring); and IsGeneralisedTiltingModule retains only the
+    initial monomorphism A -> T^r alongside finite projective dimension and
+    self-orthogonality, so its negation a fortiori excludes all classical and
+    Miyashita generalised tilting modules.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel, strict Mathlib standard linter set, leanchecker replay, and official comparator across all 19 exported theorems (zero sorry, zero decide tactic or native_decide, zero heartbeat overrides, standard axioms propext, Classical.choice, and Quot.sound only), together with independent computational verification of all multiplicity formulas, domino-collapse constraints, and threshold bridge-bimodule actions and declaration-level alignment against paper/mathoverflow_320543.tex."
+
+alignment:
+  statements:
+    - source: "Theorem 1.5(1) and Proposition 2.3 (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.regularBimodule_realises_zero"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "For any connected two-sided-basic k-algebra with findim A = findim A^op = 0, the regular bimodule A realises both pairings."
+    - source: "Proposition 3.1(1) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.radSqZeroAlg_finrank"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Vector-space dimension finrank_k (RadSqZeroAlg k Q) = |V| + |E| for finite quivers Q = (V, E)."
+    - source: "Proposition 3.1(2) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.radSqZeroAlg_isConnectedRing"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Ring connectedness of RadSqZeroAlg k Q for every connected quiver Q over any field k."
+    - source: "Proposition 3.1(3) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.radSqZeroAlg_isBasicModule"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Split basicness of RadSqZeroAlg k Q over every finite quiver Q and field k."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_finrank"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Exact dimension finrank_k (ChainAlg k d_1 d_2 q_1 q_2) = 2 * (d_1 + d_2) + 3 + q_1 + q_2."
+    - source: "Theorem 1.1(1) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_opp_algEquiv"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Opposite-algebra k-isomorphism (ChainAlg k d_1 d_2 q_1 q_2)^op ~= ChainAlg k d_2 d_1 q_2 q_1."
+    - source: "Theorem 1.1(2) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_isConnectedRing"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Ring connectedness of ChainAlg k d_1 d_2 q_1 q_2 over every field k."
+    - source: "Theorem 1.1(2) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_isBasicModule"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Left and right basicness of ChainAlg k d_1 d_2 q_1 q_2 over every field k."
+    - source: "Theorem 1.1(3) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_finitisticDimension"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Coincidence and exact values findim A = Findim A = d_1 and findim A^op = Findim A^op = d_2 for d_1, d_2, q_1, q_2 >= 1."
+    - source: "Theorem 1.2 (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_finPd_classification"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Complete classification of indecomposable left ChainAlg modules of finite projective dimension (of arbitrary cardinality) into 2 * d_1 + d_2 + 4 modules with unique pd = d_1 representative for d_1 >= 2."
+    - source: "Theorem 1.3(1) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_direct_realising_iff"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "For d_1, d_2 >= 2 and q_1, q_2 >= 1, a direct-paired two-sided-basic realising bimodule exists iff q_1 = q_2."
+    - source: "Theorem 1.3(2) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_cross_realising_iff"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "For d_1, d_2 >= 2 and q_1, q_2 >= 1, a cross-paired two-sided-basic realising bimodule exists iff d_1 = d_2 and q_1 = q_2."
+    - source: "Theorem 1.3(3) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_symmetric_realising_iff"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Symmetric dichotomy on ChainAlg k d d q_1 q_2 (d >= 2): both direct and cross realisers exist iff q_1 = q_2."
+    - source: "Theorem 1.3(4) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.minimalWitness_counterexample"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "14-dimensional connected two-sided-basic algebra ChainAlg k 2 2 2 1 with findim = Findim = 2 on both sides admitting neither a direct-paired nor a cross-paired realising bimodule over any field k."
+    - source: "Theorem 1.4 (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.chainAlg_corner_rigidity"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "For d_1, d_2, q >= 2, every direct-paired realising bimodule over ChainAlg k d_1 d_2 q q has dimension 1 + q, is indecomposable on each side, and is neither faithful nor a generalised tilting module on either side."
+    - source: "Theorem 1.5(2) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.decomposableRealiser_exists"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Existence of a (2 + q_1 + q_2)-dimensional decomposable two-sided-basic realiser for all d_1, d_2, q_1, q_2 >= 1."
+    - source: "Theorem 1.5(3) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.rickardTensorRealiser_exists"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Existence of a (1 + q_1) * (1 + q_2)-dimensional indecomposable non-basic tensor realiser for all d_1, d_2, q_1, q_2 >= 1."
+    - source: "Theorem 1.5(4) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.thresholdOne_bridgeBimodule_exists"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Existence of a (10 + q_1 + q_2)-dimensional indecomposable two-sided-basic bridge bimodule realising both pairings over ChainAlg k 1 1 q_1 q_2 for all q_1, q_2 >= 1."
+    - source: "Theorem 1.3(4) (paper/mathoverflow_320543.tex)"
+      lean: "Mathoverflow320543.not_every_connected_basic_algebra_realises"
+      module: "Mathoverflow320543"
+      status: "proved"
+      note: "Universe-polymorphic negative resolution of MathOverflow 320543 for nontrivial connected finite-dimensional two-sided-basic algebras under both cross and direct pairings."

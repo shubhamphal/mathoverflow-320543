@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow320543.regularBimodule_realises_zero",
+    "Mathoverflow320543.radSqZeroAlg_finrank",
+    "Mathoverflow320543.radSqZeroAlg_isConnectedRing",
+    "Mathoverflow320543.radSqZeroAlg_isBasicModule",
+    "Mathoverflow320543.chainAlg_finrank",
+    "Mathoverflow320543.chainAlg_opp_algEquiv",
+    "Mathoverflow320543.chainAlg_isConnectedRing",
+    "Mathoverflow320543.chainAlg_isBasicModule",
+    "Mathoverflow320543.chainAlg_finitisticDimension",
+    "Mathoverflow320543.chainAlg_finPd_classification",
+    "Mathoverflow320543.chainAlg_direct_realising_iff",
+    "Mathoverflow320543.chainAlg_cross_realising_iff",
+    "Mathoverflow320543.chainAlg_symmetric_realising_iff",
+    "Mathoverflow320543.minimalWitness_counterexample",
+    "Mathoverflow320543.chainAlg_corner_rigidity",
+    "Mathoverflow320543.decomposableRealiser_exists",
+    "Mathoverflow320543.rickardTensorRealiser_exists",
+    "Mathoverflow320543.thresholdOne_bridgeBimodule_exists",
+    "Mathoverflow320543.not_every_connected_basic_algebra_realises"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

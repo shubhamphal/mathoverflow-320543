@@ -1,0 +1,1570 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\findim}{\mathrm{findim}}
+\newcommand{\Findim}{\mathrm{Findim}}
+\newcommand{\pd}{\mathrm{pd}}
+\newcommand{\idim}{\mathrm{id}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\Mod}{\mathrm{Mod}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Ext}{\mathrm{Ext}}
+\newcommand{\rad}{\mathrm{rad}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\add}{\mathrm{add}}
+\newcommand{\tspan}{\mathrm{span}}
+\newcommand{\tdeg}{\mathrm{deg}}
+\newcommand{\tstep}{\mathrm{step}}
+\newcommand{\lu}{\textunderscore\allowbreak}
+\newcommand{\leandecl}[2]{\textup{\texttt{#1}} \textup{(line~#2)}}
+
+\title[Finitistic Dimension Realisation by Indecomposable Bimodules]{Finitistic
+Dimension Realisation by Two-Sided-Basic Indecomposable Bimodules}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 16E10, 16G10; Secondary 16D20, 16G20, 18G20}
+\keywords{Finitistic dimension, basic finite-dimensional algebra,
+indecomposable bimodule, radical-square-zero bound quiver algebra,
+generalised tilting module, projective dimension}
+
+\begin{document}
+
+\begin{abstract}
+We answer negatively a question on finite-dimensional algebras asking whether
+every connected basic finite-dimensional algebra $A$ over a field $k$ admits
+an indecomposable $(A, A)$-bimodule $W$, basic both as a left $A$-module and
+as a right $A$-module, whose one-sided projective dimensions attain the little
+finitistic dimensions of $A$ and $A^{\op}$, and whether such a bimodule can
+even be chosen to be a tilting module on each side. Over every field $k$ and
+for all integers $d_1, d_2, q_1, q_2 \ge 1$, we introduce a connected
+split-basic radical-square-zero bound quiver algebra $A(d_1, d_2; q_1, q_2)$
+of dimension $2(d_1 + d_2) + q_1 + q_2 + 3$ on $d_1 + d_2 + 2$ vertices,
+satisfying $A(d_1, d_2; q_1, q_2)^{\op} \cong A(d_2, d_1; q_2, q_1)$, whose
+little and big finitistic dimensions both equal $d_1$ on the left and $d_2$ on
+the right. Classifying all modules of finite projective dimension of arbitrary
+cardinality for $d_1 \ge 2$, we prove that when $d_1, d_2 \ge 2$ an
+indecomposable two-sided-basic $(A, A)$-bimodule with left and right
+projective dimensions $(d_1, d_2)$ exists if and only if $q_1 = q_2$, and one
+with $(d_2, d_1)$ exists if and only if $d_1 = d_2$ and $q_1 = q_2$. In
+particular, the $14$-dimensional algebra $A(2, 2; 2, 1)$ has little and big
+finitistic dimensions equal to $2$ on both sides and admits no realising
+bimodule under either pairing over any field $k$. Furthermore, for
+$d_1, d_2 \ge 2$ and $q_1 = q_2 = q \ge 2$, including the self-opposite
+algebras $A(d, d; q, q)$, every indecomposable two-sided-basic realiser is
+concentrated in a single idempotent corner of dimension $1 + q$ and is neither
+faithful nor tilting on either side. Finally, we prove the sharpness of every
+hypothesis, including an explicit $(10 + q_1 + q_2)$-dimensional
+indecomposable two-sided-basic bridge bimodule at $d_1 = d_2 = 1$ for all
+$q_1, q_2 \ge 1$. All definitions and proofs are formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $k$ be a field and let $A$ be a finite-dimensional associative unital
+$k$-algebra. Following Bass~\cite{Bas60}, the \emph{little left finitistic
+dimension} $\findim(A)$ is the supremum of the projective dimensions
+$\pd_A(M)$ as $M$ ranges over all finitely generated left $A$-modules with
+$\pd_A(M) < \infty$, and the \emph{big left finitistic dimension} $\Findim(A)$
+is the corresponding supremum over all left $A$-modules of arbitrary
+cardinality with finite projective dimension. Identifying right $A$-modules
+with left modules over the opposite algebra $A^{\op}$, the little and big
+right finitistic dimensions of $A$ are $\findim(A^{\op})$ and
+$\Findim(A^{\op})$. A module $M$ over a ring $R$ is \emph{indecomposable} if
+$M \ne 0$ and $M \cong P \oplus Q$ implies $P = 0$ or $Q = 0$, and
+\emph{basic} if $M \cong \bigoplus_{i=1}^n S_i$ for finitely many pairwise
+non-isomorphic indecomposable $R$-modules $S_i$ (allowing $n = 0$). A ring $R$
+is \emph{connected} if it admits no decomposition $R \cong B \times C$ into
+two nontrivial rings (so for $R \ne 0$ its only central idempotents are $0$
+and $1$), and a finite-dimensional algebra $A$ is basic if its regular left
+module ${}_A A$ is basic~\cite{ASS06}.
+
+When $A$ is an Iwanaga--Gorenstein algebra~\cite{Iwa79}, that is,
+$\idim({}_A A) < \infty$ and $\idim(A_A) < \infty$, the common self-injective
+dimension equals
+\[
+\findim(A) = \Findim(A) = \findim(A^{\op}) = \Findim(A^{\op}),
+\]
+and the $k$-linear dual bimodule $W = D(A) = \Hom_k(A, k)$ is an
+indecomposable $(A, A)$-bimodule that is a basic cotilting and generalised
+tilting module on each side~\cite{AR91,Miy86,Wak88} with
+$\pd_A({}_A W) = \findim(A)$ and $\pd_{A^{\op}}(W_A) = \findim(A^{\op})$.
+Motivated by this Gorenstein prototype, Mare~\cite{Mar19} (MathOverflow
+question~320543, \emph{Finitistic dimension via a bimodule}, asked January~10,
+2019) posed the problem of whether every nontrivial connected basic
+finite-dimensional $k$-algebra $A$ admits an indecomposable $(A, A)$-bimodule
+$W$, basic both as a left $A$-module and as a right $A$-module, whose
+one-sided projective dimensions equal the little finitistic dimensions of $A$
+and $A^{\op}$, and further asked whether such a bimodule $W$ can always be
+chosen to be a basic tilting module on each side. In an edit to~\cite{Mar19},
+Mare noted an observation of Jeremy Rickard that when two-sided basicness is
+dropped, the outer tensor product $W = M \otimes_k N$ of an indecomposable
+module $M$ attaining one finitistic dimension and an indecomposable module $N$
+attaining the other is an indecomposable $(A, A)$-bimodule attaining both
+projective dimensions whenever $\findim(A)$ and $\findim(A^{\op})$ are finite,
+though $M \otimes_k N$ restricts to $M^{\dim_k N}$ on one side and
+$N^{\dim_k M}$ on the other and fails to be basic as soon as
+$\dim_k M, \dim_k N \ge 2$.
+
+Because the representation theory literature uses both right-module and
+left-module conventions for $\findim(A)$, we record both one-sided pairings
+explicitly for an $(A, A)$-bimodule $W$, viewed equivalently as a left module
+over the enveloping algebra $A^e = A \otimes_k A^{\op}$ with left restriction
+${}_A W$ and right restriction $W_A$ (a left $A^{\op}$-module):
+\begin{itemize}[leftmargin=2em]
+\item $W$ is a \emph{direct-paired} two-sided-basic realiser if $W$ is
+indecomposable over $A^e$, both ${}_A W$ and $W_A$ are basic, and
+\begin{equation}\label{eq:direct}
+\pd_A({}_A W) = \findim(A), \qquad
+\pd_{A^{\op}}(W_A) = \findim(A^{\op}).
+\end{equation}
+\item $W$ is a \emph{cross-paired} two-sided-basic realiser if $W$ is
+indecomposable over $A^e$, both ${}_A W$ and $W_A$ are basic, and
+\begin{equation}\label{eq:cross}
+\pd_{A^{\op}}(W_A) = \findim(A), \qquad
+\pd_A({}_A W) = \findim(A^{\op}).
+\end{equation}
+\end{itemize}
+In terms of the right-module invariant
+$\findim_{\mathrm{r}}(A) = \findim(A^{\op})$ (for which
+$\findim_{\mathrm{r}}(A^{\op}) = \findim(A)$), the requirement
+$\pd_{A^{\op}}(W_A) = \findim_{\mathrm{r}}(A)$ and
+$\pd_A({}_A W) = \findim_{\mathrm{r}}(A^{\op})$ reduces to the direct
+pairing~\eqref{eq:direct}. Conversely, using the left-module invariant in
+$\pd_{A^{\op}}(W_A) = \findim(A)$ and
+$\pd_A({}_A W) = \findim(A^{\op})$ gives the cross
+pairing~\eqref{eq:cross}, which already fails when
+$\findim(A) \ne \findim(A^{\op})$~\cite{GKK91,GZH91}. Once
+$\findim(A) = \findim(A^{\op}) = d$, both~\eqref{eq:direct}
+and~\eqref{eq:cross} coincide, avoiding any left-right asymmetry.
+
+In this paper we resolve both parts of the question of Mare~\cite{Mar19} in
+the negative over every field $k$ (of arbitrary characteristic and without
+assuming algebraic closure), attaining
+$\findim(A) = \Findim(A) = d$ and
+$\findim(A^{\op}) = \Findim(A^{\op}) = d$ for every $d \ge 2$, and we
+determine the full parameter and threshold landscape across a
+four-parameter family of connected split-basic radical-square-zero bound
+quiver algebras $A(d_1, d_2; q_1, q_2)$. For integers
+$d_1, d_2, q_1, q_2 \ge 1$, the quiver $Q(d_1, d_2; q_1, q_2)$ has
+$d_1 + d_2 + 2$ vertices $\{0, 1, \dots, d_1 + d_2 + 1\}$ and
+$d_1 + d_2 + q_1 + q_2 + 1$ arrows:
+\begin{itemize}[leftmargin=2em]
+\item $q_1$ loops $\ell_0, \dots, \ell_{q_1 - 1} : 0 \to 0$ at the left
+terminal vertex $0$;
+\item $d_1$ left-chain arrows $\alpha_i : i \to i + 1$ for
+$0 \le i \le d_1 - 1$, ending at the interior sink $d_1$;
+\item one bridge arrow $\beta : d_1 + 1 \to d_1$ from the interior source
+$d_1 + 1$ to the sink $d_1$;
+\item $d_2$ right-chain arrows $\gamma_j : d_1 + 1 + j \to d_1 + 2 + j$ for
+$0 \le j \le d_2 - 1$;
+\item $q_2$ loops $\rho_0, \dots, \rho_{q_2 - 1} : N \to N$ at the right
+terminal vertex $N = d_1 + d_2 + 1$.
+\end{itemize}
+We set $A(d_1, d_2; q_1, q_2) = kQ(d_1, d_2; q_1, q_2) / J^2$, where $J$ is
+the arrow ideal, so every path of length at least $2$ vanishes. The mechanism
+combining loop vertices with directed radical-square-zero chains builds on
+classical syzygy computations for monomial and radical-square-zero algebras
+due to Green, Kirkman, and Kuzmanovich~\cite{GKK91} and Green and
+Zimmermann-Huisgen~\cite{GZH91}, together with quiver and projective-cover
+methods from Assem, Simson, and Skowronski~\cite{ASS06}. The new ingredients
+developed here are the arbitrary-cardinality finite-projective-dimension
+classification over $A(d_1, d_2; q_1, q_2)$, the loop-multiplicity congruence
+and domino-collapse obstruction on the corner submodule $e_0 W$, the two-sided
+corner rigidity excluding faithfulness and generalised tilting at
+$q_1 = q_2 \ge 2$, and the self-dual $(10 + q_1 + q_2)$-dimensional bridge
+bimodule showing that the obstruction vanishes completely at the threshold
+$d_1 = d_2 = 1$.
+
+\begin{theorem}[Structure, duality, and finitistic dimensions]\label{thm:struct}
+Let $k$ be any field and let $d_1, d_2, q_1, q_2 \ge 1$ be integers. Put
+$A = A(d_1, d_2; q_1, q_2)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\dim_k A = 2(d_1 + d_2) + q_1 + q_2 + 3$, and there is a $k$-algebra
+isomorphism $A(d_1, d_2; q_1, q_2)^{\op} \cong A(d_2, d_1; q_2, q_1)$ induced
+by reversing the vertex order $v \mapsto d_1 + d_2 + 1 - v$.
+\item $A$ is a nontrivial connected finite-dimensional $k$-algebra that is
+basic both as a left $A$-module and as a right $A$-module, with split
+semisimple quotient $A / \rad(A) \cong k^{d_1 + d_2 + 2}$ over every field $k$.
+\item The little and big finitistic dimensions of $A$ and $A^{\op}$ coincide
+and satisfy
+\begin{equation}\label{eq:findim}
+\findim(A) = \Findim(A) = d_1, \qquad
+\findim(A^{\op}) = \Findim(A^{\op}) = d_2.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Arbitrary-cardinality finite-projective-dimension
+classification]\label{thm:class}
+Let $k$ be any field and let $d_1 \ge 2$ and $d_2, q_1, q_2 \ge 1$. Put
+$A = A(d_1, d_2; q_1, q_2)$. There is an explicit finite family
+$\{U_I\}_{I \in \mathcal{I}(d_1, d_2)}$ of $2 d_1 + d_2 + 4$ pairwise
+non-isomorphic finite-dimensional indecomposable left $A$-modules of finite
+projective dimension \textup{(}Table~\ref{tab:indec}\textup{)} such that every
+left $A$-module $M$ of arbitrary cardinality with $\pd_A(M) < \infty$
+decomposes as a direct sum
+\begin{equation}\label{eq:decomp}
+M \cong \bigoplus_{I \in \mathcal{I}(d_1, d_2)} U_I^{(\gamma_I)}
+\end{equation}
+for index sets $\gamma_I$. In particular, every indecomposable left $A$-module
+of finite projective dimension is isomorphic to some $U_I$, the unique
+$I \in \mathcal{I}(d_1, d_2)$ with $\pd_A(U_I) = d_1$ is the
+$(1 + q_1)$-dimensional module $M_{\max} = P_0 / A \bar{\alpha}_0$
+concentrated at vertex $0$ \textup{(}all other $U_I$ satisfy
+$\pd_A(U_I) \le d_1 - 1$\textup{)}, and every basic left $A$-module $N$ with
+$\pd_A(N) < \infty$ is isomorphic to
+$\bigoplus_{I \in \mathcal{I}(d_1, d_2)} U_I^{\mu_I(N)}$ with unique
+multiplicities $\mu_I(N) \in \{0, 1\}$, satisfying $\pd_A(N) = d_1$ if and
+only if $\mu_{M_{\max}}(N) = 1$.
+\end{theorem}
+
+\begin{theorem}[Four-parameter dichotomy and minimal
+counterexample]\label{thm:dichot}
+Let $k$ be any field and let $d_1, d_2 \ge 2$ and $q_1, q_2 \ge 1$. Put
+$A = A(d_1, d_2; q_1, q_2)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $A$ admits a direct-paired two-sided-basic realising
+bimodule~\eqref{eq:direct} if and only if $q_1 = q_2$.
+\item $A$ admits a cross-paired two-sided-basic realising
+bimodule~\eqref{eq:cross} if and only if $d_1 = d_2$ and $q_1 = q_2$.
+\item When $d_1 = d_2 = d \ge 2$, both $A$ and $A^{\op}$ satisfy
+$\findim = \Findim = d$, and
+$A(d, d; q_1, q_2)$ admits a realising bimodule \textup{(}equivalently
+for~\eqref{eq:direct} and~\eqref{eq:cross}\textup{)} if and only if
+$q_1 = q_2$.
+\item In particular, $A = A(2, 2; 2, 1)$ is a $14$-dimensional connected
+two-sided-basic $k$-algebra with
+$\findim(A) = \Findim(A) = \findim(A^{\op}) = \Findim(A^{\op}) = 2$ admitting
+neither a direct-paired nor a cross-paired two-sided-basic realising bimodule.
+Consequently, over every field $k$, the question of Mare~\cite{Mar19} has a
+negative answer under both pairings.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Corner rigidity and failure of faithfulness and
+tilting]\label{thm:rigid}
+Let $k$ be any field, let $d_1, d_2 \ge 2$ and $q \ge 2$, and put
+$A = A(d_1, d_2; q, q)$ \textup{(}which is self-opposite whenever
+$d_1 = d_2$\textup{)}. Then $A$ admits a direct-paired two-sided-basic
+realising bimodule, and every such bimodule $W$ satisfies:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\dim_k W = 1 + q$, with $W = e_0 W e_N$ concentrated in the single
+corner $(0, N)$ where $N = d_1 + d_2 + 1$;
+\item ${}_A W \cong M_{\max}^A$ is indecomposable on the left and
+$W_A \cong M_{\max}^B$ is indecomposable on the right \textup{(}transported
+along $A^{\op} \cong B = A(d_2, d_1; q, q)$\textup{)};
+\item neither ${}_A W$ nor $W_A$ is faithful, and neither ${}_A W$ nor $W_A$
+is a generalised tilting module in the sense of Miyashita~\cite{Miy86}
+\textup{(}nor a classical tilting module\textup{)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharpness of indecomposability, basicness, and
+$d \ge 2$]\label{thm:sharp}
+Let $k$ be any field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textup{(Zero finitistic dimension.)} For every connected $k$-algebra
+$A$ basic on both sides with $\findim(A) = \findim(A^{\op}) = 0$, the
+regular bimodule
+$W = A$ is both a direct-paired and a cross-paired two-sided-basic realising
+bimodule and is a faithful classical tilting module on each side.
+\item \textup{(Dropping indecomposability.)} For all integers
+$d_1, d_2, q_1, q_2 \ge 1$ and $A = A(d_1, d_2; q_1, q_2)$, there is a
+decomposable $(A, A)$-bimodule $W = W_1 \oplus W_2$ of dimension
+$2 + q_1 + q_2$ that is basic on both sides with
+$\pd_A({}_A W) = \findim(A) = d_1$ and
+$\pd_{A^{\op}}(W_A) = \findim(A^{\op}) = d_2$.
+\item \textup{(Dropping basicness; Rickard tensor bimodule.)} For all
+$d_1, d_2, q_1, q_2 \ge 1$ and $A = A(d_1, d_2; q_1, q_2)$, the outer tensor
+product $W = M_{\max}^A \otimes_k M_{\max}^B$ is an indecomposable
+$(A, A)$-bimodule of dimension $(1 + q_1)(1 + q_2)$ with
+$\pd_A({}_A W) = \findim(A) = d_1$ and
+$\pd_{A^{\op}}(W_A) = \findim(A^{\op}) = d_2$, while neither ${}_A W$ nor
+$W_A$ is basic.
+\item \textup{(The $d_1 = d_2 = 1$ threshold.)} For all $q_1, q_2 \ge 1$
+\textup{(}including every $q_1 \ne q_2$\textup{)}, the algebra
+$A = A(1, 1; q_1, q_2)$ of dimension $7 + q_1 + q_2$ has
+$\findim(A) = \Findim(A) = \findim(A^{\op}) = \Findim(A^{\op}) = 1$ and admits
+an explicit $(10 + q_1 + q_2)$-dimensional $(A, A)$-bimodule
+$W_{\mathrm{br}}(q_1, q_2)$ that is both a direct-paired and a cross-paired
+two-sided-basic realising bimodule.
+\end{enumerate}
+\end{theorem}
+
+The contrast between $d_1 = d_2 = 1$ and $d_1, d_2 \ge 2$ has a transparent
+structural source. When $d_1 \ge 2$, vertex $0$ is separated from the bridge
+sink $d_1$ by at least one intermediate vertex $1$, so the only indecomposable
+of finite projective dimension carrying the $q_1$ left loops with positive
+projective dimension is the isolated $(1 + q_1)$-dimensional module
+$M_{\max}$, forcing the corner $e_0 W$ to obey $(1 + q_1)$-divisibility at
+every right vertex and triggering an interior domino collapse when
+$q_1 > q_2$. When $d_1 = 1$, the arrow $\alpha_0 : 0 \to 1$ lands directly on
+the bridge sink $1 \leftarrow 2 : \beta$, allowing the $q_1$ loops at $0$ to
+be amalgamated with $P_2$ into a $(4 + q_1)$-dimensional indecomposable module
+$E_1$ of projective dimension $1$; coupling $E_1$, $P_2$, $C_{\mathrm{src}}$,
+and $P_3$ across the central vertices $1$ and $2$ absorbs arbitrary loop
+counts $(q_1, q_2)$ at opposite ends without interaction.
+
+Section~\ref{sec:prelim} records the homological, bimodule, and two-subspace
+preliminaries and proves Theorem~\ref{thm:sharp}(1). Section~\ref{sec:radsq}
+constructs general radical-square-zero bound quiver algebras, establishes
+connectedness, split basicness, and arbitrary-cardinality minimal projective
+covers, and proves Theorem~\ref{thm:struct}(1)--(2). Section~\ref{sec:class}
+proves Theorem~\ref{thm:struct}(3) and Theorem~\ref{thm:class}.
+Section~\ref{sec:dichot} proves Theorems~\ref{thm:dichot} and~\ref{thm:rigid}.
+Section~\ref{sec:sharp} proves Theorem~\ref{thm:sharp}(2)--(4), and
+Section~\ref{sec:lean} maps every definition and theorem to the Lean~4
+formalization.
+
+\section{Homological, Bimodule, and Subspace Preliminaries}\label{sec:prelim}
+
+\subsection{Projective dimension, basic modules, and generalised tilting}
+
+Throughout, all rings are associative and unital; $\Mod(R)$ is the
+abelian category of left $R$-modules in a fixed universe $u$ containing $k$
+and $R$. For $M \in \Mod(R)$, the projective dimension $\pd_R(M)$ lies in the
+complete lattice $\{-\infty\} \cup \mathbb{N} \cup \{+\infty\}$ (encoded as
+$\mathrm{WithBot}(\mathbb{N}_\infty)$): one has $\pd_R(M) = -\infty$ if and
+only if $M = 0$, while for $n \in \mathbb{N}$ one has $\pd_R(M) \le n$ if
+and only if $\Ext_R^{n+1}(M, -) = 0$ (that is, $M$ has a projective
+resolution of
+length at most $n$), and $\pd_R(M) = +\infty$ otherwise. The little and big
+left finitistic dimensions~\cite{Bas60} are
+\begin{align*}
+\findim(A) &= \sup\{\pd_A(M) : M \text{ finitely generated},\
+  \pd_A(M) < \infty\}, \\
+\Findim(A) &= \sup\{\pd_A(M) : M \in \Mod(A),\ \pd_A(M) < \infty\},
+\end{align*}
+with the supremum taken in $\mathrm{WithBot}(\mathbb{N}_\infty)$; for every
+nontrivial ring $A$, the free module ${}_A A$ has $\pd_A({}_A A) = 0$, so
+$\findim(A) \ge 0$.
+
+\begin{lemma}[Dimension shifting, products, direct sums, and
+equivalences]\label{lem:hom}
+Let $R$ be a ring.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Given a short exact sequence
+$0 \to K \xrightarrow{f} P \xrightarrow{g} M \to 0$ in $\Mod(R)$ with $P$
+projective, for every $n \in \mathbb{N}$ one has $\pd_R(M) \le n + 1$ if and
+only if $\pd_R(K) \le n$. If moreover $P$ is indecomposable and $K, M \ne 0$,
+then $M$ is not projective, so $\pd_R(K) = d \in \mathbb{N}$ implies
+$\pd_R(M) = d + 1$.
+\item For any finite family $\{M_j\}_{j \in J}$ in $\Mod(R)$ and
+$d \in \mathbb{N}$, if $\pd_R(M_j) \le d$ for all $j$ and
+$\pd_R(M_{j_0}) = d$ for some $j_0$, then $\pd_R(\prod_{j \in J} M_j) = d$.
+If $N$ is a retract of $M$ and $\pd_R(M) \le d$, then $\pd_R(N) \le d$.
+\item For every index set $\iota$, module $M \in \Mod(R)$, and
+$d \in \mathbb{N}$, if $\pd_R(M) \le d$ then $\pd_R(M^{(\iota)}) \le d$.
+\item If $A$ admits both a uniform bound $\pd_A(M) \le d$ for all
+$M \in \Mod(A)$ with $\pd_A(M) < \infty$ and a finitely generated witness
+$M_0$ with $\pd_A(M_0) = d \in \mathbb{N}$, then
+$\findim(A) = \Findim(A) = d$. Every ring isomorphism $A \xrightarrow{\sim} B$
+induces an exact equivalence $\Mod(B) \simeq \Mod(A)$ preserving finite
+generation, indecomposability, basicness, and projective dimension, hence
+preserving $\findim$ and $\Findim$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) is long-exact-sequence dimension shifting; if $M$ were projective, a
+section of $g$ would yield $P \cong K \oplus M$ with $K, M \ne 0$,
+contradicting indecomposability of $P$. Part~(2) follows by induction on $|J|$
+via finite biproducts and closure of projective-dimension bounds under
+retracts. For~(3), when $d = 0$ the lifting property passes to $M^{(\iota)}$
+coordinatewise on finitely supported functions; when $d = d' + 1$, a
+projective presentation $0 \to K \to P \to M \to 0$ induces an exact sequence
+$0 \to K^{(\iota)} \to P^{(\iota)} \to M^{(\iota)} \to 0$ with $P^{(\iota)}$
+projective, and the induction hypothesis applies to $K$. Part~(4) follows from
+order properties in $\mathrm{WithBot}(\mathbb{N}_\infty)$ and preservation of
+projectives, zero objects, finite coproducts, and finite generation under
+restriction-of-scalars equivalences.
+\end{proof}
+
+A left $A$-module $M$ is \emph{faithful} if $a \in A$ and $a m = 0$ for all
+$m \in M$ imply $a = 0$. Following Miyashita~\cite{Miy86} (see
+also~\cite{ASS06,AR91,Wak88}), a left $A$-module $T$ is a generalised tilting
+module if $\pd_A(T) < \infty$, $\Ext_A^i(T, T) = 0$ for all $i \ge 1$, and
+there is a finite coresolution $0 \to {}_A A \to T_0 \to \dots \to T_s \to 0$
+with each $T_j \in \add(T)$. In our formal predicate
+\texttt{IsGeneralisedTiltingModule} we retain only the initial embedding step,
+namely the existence of $r \in \mathbb{N}$ and an $A$-linear monomorphism
+$f : {}_A A \hookrightarrow T^r$ alongside $\pd_A(T) < \infty$ and
+$\Ext_A^i(T, T) = 0$ for all $i \ge 1$. Since $T_0 \in \add(T)$ embeds as a
+summand of $T^r$ for some $r$, negating this weaker predicate a fortiori
+excludes classical tilting modules ($s \le 1$, $\pd_A(T) \le 1$), Miyashita
+tilting modules of every finite projective dimension and coresolution length,
+and Wakamatsu tilting modules~\cite{Wak88} of finite projective dimension.
+
+\begin{lemma}[Faithfulness of generalised tilting modules]\label{lem:faith}
+Every left $A$-module $T$ admitting an $A$-linear monomorphism
+$f : {}_A A \hookrightarrow T^r$ for some $r \in \mathbb{N}$ \textup{(}in
+particular, every generalised tilting module\textup{)} is faithful.
+\end{lemma}
+
+\begin{proof}
+If $a \in A$ satisfies $a t = 0$ for all $t \in T$, then
+$(f(a))_j = (a \cdot f(1))_j = a \cdot (f(1))_j = 0$ for each
+$1 \le j \le r$, so $f(a) = 0$ and hence $a = 0$ by injectivity of $f$.
+\end{proof}
+
+\subsection{Enveloping algebras, bimodule splittings, and zero finitistic
+dimension}
+
+For a $k$-algebra $A$, a left module $W$ over $A^e = A \otimes_k A^{\op}$
+restricts to a left $A$-module ${}_A W$ along $\iota_L : A \to A^e$,
+$a \mapsto a \otimes 1$, and to a left $A^{\op}$-module $W_A$ along
+$\iota_R : A^{\op} \to A^e$, $a^{\op} \mapsto 1 \otimes a^{\op}$. Because
+$\iota_L(a)$ and $\iota_R(b^{\op})$ commute in $A^e$, left and right actions
+commute. Conversely, given a $k$-algebra isomorphism
+$e_R : A^{\op} \xrightarrow{\sim} B$ and a $k$-vector space $V$ equipped with
+commuting $k$-bilinear left actions of $A$ and $B$, the universal property of
+$A \otimes_k A^{\op}$ induces a left $A^e$-module $W$ on $V$ whose left
+restriction is ${}_A V$ and whose right restriction is ${}_B V$ pulled back
+along $e_R$.
+
+In every characteristic, $M \in \Mod(R)$ is indecomposable if and only if
+$M \ne 0$ and the only idempotents $f \in \End_R(M)$ ($f^2 = f$) are $f = 0$
+and $f = \id_M$. Dually, if $E \in A^e$ satisfies $E^2 = E$ and left
+multiplication by $E$ on $W$ commutes with both $\iota_L(A)$ and
+$\iota_R(A^{\op})$, then $w \mapsto E w$ is an idempotent in $\End_{A^e}(W)$,
+giving the decomposition
+\begin{equation}\label{eq:idem}
+W \cong E W \oplus (1 - E) W \qquad \text{in } \Mod(A^e)
+\end{equation}
+via $w \mapsto (E w, w - E w)$ and $(u, v) \mapsto u + v$. Consequently, no
+indecomposable $W \in \Mod(A^e)$ admits an $A^e$-linear idempotent $E$ with
+both a nonzero $x \in W$ satisfying $E x = x$ and a nonzero $y \in W$
+satisfying $E y = 0$.
+
+\begin{proposition}[Proof of Theorem~\ref{thm:sharp}(1)]\label{prop:zero}
+Let $A$ be a connected $k$-algebra such that ${}_A A$ and
+${}_{A^{\op}}(A^{\op})$ are basic and $\findim(A) = \findim(A^{\op}) = 0$
+\textup{(}without requiring $\dim_k A < \infty$\textup{)}. Equipped with
+$(a \otimes b^{\op}) \cdot x = a x b$, the regular bimodule $W = A$ is both a
+direct-paired and a cross-paired two-sided-basic realising bimodule, and both
+${}_A W$ and $W_A$ are faithful classical tilting modules.
+\end{proposition}
+
+\begin{proof}
+Since $\findim(A) = 0 \ne -\infty$, the ring $A$ is nontrivial. The
+restrictions ${}_A W \cong {}_A A$ and $W_A \cong {}_{A^{\op}}(A^{\op})$ are
+free of rank $1$, hence nonzero, basic by assumption, projective of projective
+dimension $0 = \findim(A) = \findim(A^{\op})$, faithful (evaluating at $1$),
+self-orthogonal ($\Ext^i(P, -) = 0$ for $i \ge 1$ when $P$ is projective), and
+embedded into $1$ copy of themselves by the identity. If $f \in \End_{A^e}(W)$
+satisfies $f^2 = f$, set $e = f(1) \in A$. Left and right $A$-linearity yield
+$x e = f(x \cdot 1) = f(1 \cdot x) = e x$ for all $x \in A$, and
+$e^2 = e f(1) = f(e) = f^2(1) = e$. Thus $e$ is a central idempotent of $A$,
+inducing a ring isomorphism $A \xrightarrow{\sim} e A \times (1 - e) A$,
+$x \mapsto (e x, (1 - e) x)$. Connectedness of $A$ makes $e A$ or $(1 - e) A$
+subsingleton, giving $e = 0$ or $e = 1$ and hence $f = 0$ or $f = \id_W$.
+\end{proof}
+
+\subsection{Characteristic-free one- and two-subspace splittings}
+
+The classification in Section~\ref{sec:class} decomposes vector spaces of
+arbitrary dimension relative to one or two subspaces without any finiteness
+hypothesis.
+
+\begin{lemma}[One- and two-subspace decomposition]\label{lem:subsp}
+Let $k$ be a field.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every $k$-vector space $V$ and subspace $H \le V$, there exist index
+sets $\alpha, \beta$ and a $k$-linear isomorphism
+$e : k^{(\alpha)} \oplus k^{(\beta)} \xrightarrow{\sim} V$ such that
+$e(x, y) \in H$ if and only if $y = 0$.
+\item For every pair of $k$-vector spaces $V_1, V_2$ and subspace
+$U \le V_1 \oplus V_2$, there exist five index sets
+$\alpha_1, \beta_1, \alpha_2, \beta_2, \gamma$ and $k$-linear isomorphisms
+\begin{equation}\label{eq:twosub-iso}
+e_1 : k^{(\alpha_1)} \oplus k^{(\gamma)} \oplus k^{(\beta_1)}
+  \xrightarrow{\sim} V_1, \qquad
+e_2 : k^{(\alpha_2)} \oplus k^{(\gamma)} \oplus k^{(\beta_2)}
+  \xrightarrow{\sim} V_2
+\end{equation}
+such that, for all $p = (p_\alpha, p_\gamma, p_\beta)$ and
+$q = (q_\alpha, q_\gamma, q_\beta)$,
+\begin{equation}\label{eq:twosub-mem}
+(e_1(p), e_2(q)) \in U \iff
+p_\beta = 0, \quad q_\beta = 0, \quad \text{and} \quad p_\gamma = q_\gamma.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) comes from choosing a $k$-basis of $H$ and a $k$-basis of a
+complement $H'$ with $H \oplus H' = V$. For~(2), define the intersections and
+projections
+\begin{align*}
+U_1 &= \{v_1 \in V_1 : (v_1, 0) \in U\}, &
+P_1 &= \{v_1 \in V_1 : \exists v_2 \in V_2,\ (v_1, v_2) \in U\}, \\
+U_2 &= \{v_2 \in V_2 : (0, v_2) \in U\}, &
+P_2 &= \{v_2 \in V_2 : \exists v_1 \in V_1,\ (v_1, v_2) \in U\},
+\end{align*}
+so $U_i \le P_i \le V_i$. Choose complements $G_1 \le P_1$ with
+$U_1 \oplus G_1 = P_1$, $W_1 \le V_1$ with $P_1 \oplus W_1 = V_1$, and
+$W_2 \le V_2$ with $P_2 \oplus W_2 = V_2$. Fix a $k$-basis
+$\{g_c\}_{c \in \gamma}$ of $G_1$ with isomorphism
+$\phi : k^{(\gamma)} \xrightarrow{\sim} G_1$, choose $h_c \in P_2$ with
+$(g_c, h_c) \in U$ for each $c \in \gamma$, and let
+$\theta : k^{(\gamma)} \to P_2$ send the $c$-th basis vector to $h_c$, so
+$(\phi(z), \theta(z)) \in U$ for all $z \in k^{(\gamma)}$.
+
+If $\theta(z) \in U_2$, subtracting $(0, \theta(z)) \in U$ from
+$(\phi(z), \theta(z)) \in U$ gives $\phi(z) \in U_1 \cap G_1 = 0$, so $z = 0$;
+hence $\theta$ is injective and $U_2 \cap \im(\theta) = 0$. If $v_2 \in P_2$,
+choose $v_1 = u_1 + \phi(z) \in U_1 \oplus G_1$ with $(v_1, v_2) \in U$; then
+$(0, v_2 - \theta(z)) = (v_1, v_2) - (u_1, 0) - (\phi(z), \theta(z)) \in U$,
+so $P_2 = U_2 \oplus \im(\theta)$. Choosing $k$-bases of $U_1, W_1, U_2, W_2$
+indexed by $\alpha_1, \beta_1, \alpha_2, \beta_2$ gives~\eqref{eq:twosub-iso}.
+If $p_\beta = 0$, $q_\beta = 0$, and $p_\gamma = q_\gamma$, then
+$(e_1(p), e_2(q))$ is a sum of elements of $U_1 \times 0$, $0 \times U_2$, and
+$\{(\phi(z), \theta(z))\}$, hence lies in $U$. Conversely, if
+$(e_1(p), e_2(q)) \in U$, then $e_1(p) \in P_1$ and $e_2(q) \in P_2$ give
+$p_\beta = 0$ and $q_\beta = 0$, and subtracting the $U_1$-, $U_2$-, and
+$(\phi(p_\gamma), \theta(p_\gamma))$-terms yields
+$\theta(q_\gamma - p_\gamma) \in U_2 \cap \im(\theta) = 0$, whence
+$p_\gamma = q_\gamma$.
+\end{proof}
+
+\section{Radical-Square-Zero Algebras and the Chain-Bridge Family}\label{sec:radsq}
+
+\subsection{General radical-square-zero bound quiver algebras}
+
+A \emph{quiver specification} $Q = (V, E, s, t)$ consists of sets $V$
+(vertices) and $E$ (arrows) with source and target maps $s, t : E \to V$. Its
+\emph{opposite quiver} is $Q^{\op} = (V, E, t, s)$, and $Q$ is
+\emph{connected} if $V$ is nonempty and any two vertices $u, v \in V$ are
+connected by a finite undirected walk of arrows in $E$.
+
+Given a field $k$ and a quiver $Q = (V, E, s, t)$, define the
+\emph{radical-square-zero algebra} $\Lambda(k, Q)$ on the $k$-vector space of
+pairs $x = (x_{\mathrm{vert}}, x_{\mathrm{arr}}) \in k^V \times k^E$ with unit
+$1 = (v \mapsto 1, a \mapsto 0)$, central $k$-algebra map
+$c \mapsto (v \mapsto c, a \mapsto 0)$, and multiplication
+\begin{equation}\label{eq:mul}
+\begin{aligned}
+(x y)_{\mathrm{vert}}(v) &= x_{\mathrm{vert}}(v) y_{\mathrm{vert}}(v), \\
+(x y)_{\mathrm{arr}}(a) &= x_{\mathrm{vert}}(t(a)) y_{\mathrm{arr}}(a)
+  + x_{\mathrm{arr}}(a) y_{\mathrm{vert}}(s(a)).
+\end{aligned}
+\end{equation}
+When $V$ and $E$ are finite, write $\{e_v : v \in V\}$ and
+$\{\bar{a} : a \in E\}$ for the standard $k$-basis indicators in $k^V$ and
+$k^E$. By~\eqref{eq:mul}, for all $u, v \in V$ and $a, b \in E$,
+\begin{equation}\label{eq:rels}
+e_u e_v = \delta_{u, v} e_v, \qquad
+\sum_{v \in V} e_v = 1, \qquad
+e_{t(a)} \bar{a} = \bar{a} = \bar{a} e_{s(a)}, \qquad
+\bar{a} \bar{b} = 0,
+\end{equation}
+so an arrow $a : s(a) \to t(a)$ maps $e_{s(a)} M$ into $e_{t(a)} M$, the
+radical $J = \bigoplus_{a \in E} k \bar{a}$ satisfies $J^2 = 0$, and
+$\Lambda(k, Q) / J \cong k^V$. Moreover, the coordinate identity defines a
+$k$-algebra isomorphism $\Lambda(k, Q)^{\op} \xrightarrow{\sim}
+\Lambda(k, Q^{\op})$, since reversing multiplication in~\eqref{eq:mul}
+interchanges $s$ and $t$.
+
+We encode explicit finite-dimensional left $\Lambda(k, Q)$-modules as
+\emph{combinatorial modules} $C = (X, \tdeg, \tstep)$, where $X$ is a finite
+basis set, $\tdeg : X \to V$, and $\tstep : E \times X \to X \cup \{\bot\}$
+satisfies: whenever $\tstep(a, x) = y \in X$, one has $s(a) = \tdeg(x)$,
+$t(a) = \tdeg(y)$, and $\tstep(b, y) = \bot$ for all $b \in E$. Then $k^X$ is
+a left $\Lambda(k, Q)$-module via
+\[
+(r \cdot m)(y) = r_{\mathrm{vert}}(\tdeg(y)) m(y)
+  + \sum_{a \in E} \sum_{\substack{x \in X \\ \tstep(a, x) = y}}
+    r_{\mathrm{arr}}(a) m(x),
+\]
+so on the standard basis $\{\delta_x\}_{x \in X}$ one has
+$e_v \delta_x = \delta_{v, \tdeg(x)} \delta_x$ and
+$\bar{a} \delta_x = \delta_y$ if $\tstep(a, x) = y$ (and $0$ otherwise). In
+particular, for each $v \in V$:
+\begin{itemize}[leftmargin=2em]
+\item the \emph{simple module} $S_v$ has a single basis vector of degree $v$
+and $\tstep \equiv \bot$, with $\dim_k S_v = 1$;
+\item the \emph{indecomposable projective module} $P_v = \Lambda(k, Q) e_v$
+has $X = \{*_v\} \sqcup \{a \in E : s(a) = v\}$ with $\tdeg(*_v) = v$,
+$\tdeg(a) = t(a)$, and $\tstep(a, *_v) = a$ for $s(a) = v$, with
+$\dim_k P_v = 1 + |\{a \in E : s(a) = v\}|$.
+\end{itemize}
+For any $M \in \Mod(\Lambda(k, Q))$, write
+$e_v M = \{m \in M : e_v m = m\}$ (so $M = \bigoplus_{v \in V} e_v M$ over
+$k$), $\bar{a} M = \{\bar{a} m : m \in M\} \le e_{t(a)} M$, and
+$J M = \sum_{a \in E} \bar{a} M$. Each $m \in e_v M$ determines a unique
+$\Lambda(k, Q)$-linear map $\psi_m : P_v \to M$ with $\psi_m(\delta_{*_v}) = m$,
+and $\Lambda(k, Q) \cong \bigoplus_{v \in V} P_v$.
+
+\begin{proposition}[Dimension, connectedness, and basicness of
+$\Lambda(k, Q)$]\label{prop:radsq}
+Let $k$ be any field and let $Q = (V, E, s, t)$ be a quiver.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $V$ and $E$ are finite, then $\dim_k \Lambda(k, Q) = |V| + |E|$.
+\item If $Q$ is connected, then $\Lambda(k, Q)$ is a nontrivial connected ring.
+\item If $V$ and $E$ are finite, then both ${}_{\Lambda(k, Q)} \Lambda(k, Q)$
+and ${}_{\Lambda(k, Q)^{\op}}(\Lambda(k, Q)^{\op})$ are basic.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The $k$-linear isomorphism $\Lambda(k, Q) \cong k^V \oplus k^E$ gives
+$\dim_k \Lambda(k, Q) = |V| + |E|$.
+
+(2) Picking $v_0 \in V$ gives $1_{\mathrm{vert}}(v_0) = 1 \ne 0$, so
+$\Lambda(k, Q)$ is nontrivial. Given any ring isomorphism
+$\Lambda(k, Q) \xrightarrow{\sim} B \times C$, the preimage of $(1, 0)$ is a
+central idempotent $z = (z_{\mathrm{vert}}, z_{\mathrm{arr}})$. From $z^2 = z$
+and~\eqref{eq:mul}, $z_{\mathrm{vert}}(v)^2 = z_{\mathrm{vert}}(v)$, so
+$z_{\mathrm{vert}}(v) \in \{0, 1\}$ for every $v \in V$. For each $a \in E$,
+comparing $a$-coordinates of $z \bar{a} = \bar{a} z$ yields
+$z_{\mathrm{vert}}(t(a)) = z_{\mathrm{vert}}(s(a))$, so by connectedness of
+$Q$ there is a single $c \in \{0, 1\}$ with $z_{\mathrm{vert}}(v) = c$ for all
+$v \in V$. Then the $a$-coordinate of $z^2 = z$ reads
+$2 c \, z_{\mathrm{arr}}(a) = z_{\mathrm{arr}}(a)$ for every $a \in E$. If
+$c = 0$, this gives $z_{\mathrm{arr}}(a) = 0$ and $z = 0$ (making $B$
+subsingleton); if $c = 1$, it reads
+$z_{\mathrm{arr}}(a) + z_{\mathrm{arr}}(a) = z_{\mathrm{arr}}(a)$, which
+cancels in every characteristic (including $\mathrm{char}(k) = 2$) to
+$z_{\mathrm{arr}}(a) = 0$, so $z = 1$ (making $C$ subsingleton).
+
+(3) By $\Lambda(k, Q)^{\op} \cong \Lambda(k, Q^{\op})$, it suffices to show
+that $\Lambda(k, Q) \cong \bigoplus_{v \in V} P_v$ is left-basic. Any
+combinatorial module $(X, \tdeg, \tstep)$ having a \emph{single top}
+$x_0 \in X$ such that every $y \in X \setminus \{x_0\}$ satisfies
+$y = \tstep(a, x_0)$ for some $a \in E$ with
+$\{z \in X : \tstep(a, z) = y\} = \{x_0\}$ is indecomposable: if
+$f \in \End_{\Lambda(k, Q)}(k^X)$ satisfies $f^2 = f$, put
+$c = f(\delta_{x_0})(x_0) \in k$. For $y = \tstep(a, x_0) \ne x_0$, we have
+$f(\delta_y) = \bar{a} f(\delta_{x_0}) = c \delta_y$ because every
+$z \ne x_0$ is already a step image and thus satisfies $\tstep(a, z) = \bot$.
+Writing $f(\delta_{x_0}) = c \delta_{x_0} + \sum_{y \in X_0} \lambda_y \delta_y$
+with $X_0 = \{y \in X \setminus \{x_0\} : \tdeg(y) = \tdeg(x_0)\}$, the
+relation $f^2(\delta_{x_0}) = f(\delta_{x_0})$ yields $c^2 = c$ (so
+$c \in \{0, 1\}$) and $2 c \lambda_y = \lambda_y$ (so $\lambda_y = 0$ in every
+characteristic), whence $f = c \cdot \id \in \{0, \id\}$. Thus every $P_v$ is
+indecomposable. For $u \ne v$, $e_u(P_u / J P_u) \cong k$ whereas
+$e_u(P_v / J P_v) = 0$, so $P_u \not\cong P_v$.
+\end{proof}
+
+\begin{lemma}[Arbitrary-cardinality projective covers and radical
+syzygies]\label{lem:cover}
+Let $k$ be any field, $Q = (V, E, s, t)$ a finite quiver, and
+$\Lambda = \Lambda(k, Q)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Each vertex $v \in V$ admits an exact sequence
+$0 \to \bigoplus_{s(a) = v} S_{t(a)} \to P_v \to S_v \to 0$. If $v$
+is a sink, then $S_v \cong P_v$ has $\pd_\Lambda(S_v) = 0$; if $v$ is not a
+sink with $\max_{s(a) = v} \pd_\Lambda(S_{t(a)}) = d \in \mathbb{N}$, then
+$\pd_\Lambda(S_v) = d + 1$; if some $a \in E$ has $s(a) = t(a) = v$, then
+$\pd_\Lambda(S_v) = +\infty$.
+\item Every semisimple module $N \in \Mod(\Lambda)$ \textup{(}that is,
+$J N = 0$\textup{)} splits as
+$N \cong \bigoplus_{v \in V} S_v^{(\iota_v)}$, where $\iota_v$
+indexes a $k$-basis of $e_v N$.
+\item Every $M \in \Mod(\Lambda)$ of arbitrary cardinality admits index sets
+$\{\iota_v\}_{v \in V}$ and a $\Lambda$-linear surjection
+\begin{equation}\label{eq:cover}
+\pi : P = \bigoplus_{v \in V} P_v^{(\iota_v)} \twoheadrightarrow M
+\qquad \text{with} \qquad \ker(\pi) \le J P.
+\end{equation}
+Moreover $J P = \{p \in P : p_v(i)(*_v) = 0 \text{ for all } v, i\}$ satisfies
+$J \cdot \ker(\pi) = 0$, so $\ker(\pi)$ is semisimple.
+\item If $d \in \mathbb{N}$ satisfies $\pd_\Lambda(S_v) \le d$ for every
+$v \in V$ with $\pd_\Lambda(S_v) < \infty$, then $\pd_\Lambda(M) \le d + 1$
+for every $M \in \Mod(\Lambda)$ with $\pd_\Lambda(M) < \infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Evaluation at $*_v$ gives an epimorphism $P_v \to S_v$ whose kernel
+is $\bigoplus_{s(a) = v} S_{t(a)}$. Sink projectivity and the inductive
+step follow from Lemma~\ref{lem:hom}(1)--(2). If $a : v \to v$ is a loop and
+$\pd_\Lambda(S_v) = d \in \mathbb{N}$, then $S_v$ is a summand of
+$\ker(P_v \to S_v)$ while $P_v$ is indecomposable, forcing $d \ge 1$ and
+$d \le d - 1$, a contradiction.
+
+(2) Since $N = \bigoplus_{v \in V} e_v N$ and $J N = 0$, choosing a $k$-basis
+of each $e_v N$ yields $\bigoplus_{v \in V} S_v^{(\iota_v)} \xrightarrow{\sim} N$.
+
+(3) Set $\overline{M} = M / J M = \bigoplus_{v \in V} e_v \overline{M}$.
+Choose a $k$-basis $\{\bar{m}_{v, i}\}_{i \in \iota_v}$ of each
+$e_v \overline{M}$, lift $\bar{m}_{v, i}$ to $m_{v, i} \in e_v M$, and
+combine the maps $\psi_{m_{v, i}}$ into a morphism
+$\pi : \bigoplus_{v \in V} P_v^{(\iota_v)} \to M$. If
+$\pi(p) = 0$, reducing modulo $J M$ annihilates all arrow coordinates and
+leaves $\sum_{v, i} p_v(i)(*_v) \bar{m}_{v, i} = 0$, forcing
+$p_v(i)(*_v) = 0$ and thus $p \in J P$. Since $M = \im(\pi) + J M$ and
+$J^2 = 0$, multiplying by $J$ gives $J M = J \cdot \im(\pi) \le \im(\pi)$, so
+$M = \im(\pi)$ without any finite-generation hypothesis. Finally,
+$J \cdot \ker(\pi) \le J^2 P = 0$.
+
+(4) Given $M \in \Mod(\Lambda)$ with $\pd_\Lambda(M) < \infty$, take
+$0 \to K \to P \to M \to 0$ as in~(3). If $M$ is projective, then
+$\pd_\Lambda(M) \le 0 \le d + 1$; otherwise $\pd_\Lambda(K) < \infty$ by
+Lemma~\ref{lem:hom}(1). Writing $K \cong \bigoplus_{v \in V} S_v^{(\kappa_v)}$
+by~(2), each $v$ with $\kappa_v \ne \emptyset$ gives a retract $S_v$ of $K$,
+so $\pd_\Lambda(S_v) < \infty$ and thus $\pd_\Lambda(S_v) \le d$. By
+Lemma~\ref{lem:hom}(2)--(3), $\pd_\Lambda(K) \le d$, and
+Lemma~\ref{lem:hom}(1) gives $\pd_\Lambda(M) \le d + 1$.
+\end{proof}
+
+\subsection{The chain-bridge-loop algebras \texorpdfstring{$A(d_1, d_2; q_1, q_2)$}{A(d1, d2; q1, q2)}}
+
+Specialising Section~\ref{sec:radsq} to $Q = Q(d_1, d_2; q_1, q_2)$ defines
+$A(d_1, d_2; q_1, q_2) = \Lambda(k, Q)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:struct}\textup{(1)--(2)}]
+We have $|V| = d_1 + d_2 + 2$ and $|E| = q_1 + d_1 + 1 + d_2 + q_2$, so
+Proposition~\ref{prop:radsq}(1) gives
+$\dim_k A(d_1, d_2; q_1, q_2) = 2(d_1 + d_2) + q_1 + q_2 + 3$. Set
+$N = d_1 + d_2 + 1$, define $\tau(v) = N - v$ on $\{0, \dots, N\}$, and define
+$\sigma : E(d_1, d_2; q_1, q_2) \to E(d_2, d_1; q_2, q_1)$ by
+\begin{equation}\label{eq:dual}
+\sigma(\ell_r) = \rho'_r, \ \
+\sigma(\alpha_i) = \gamma'_{d_1 - 1 - i}, \ \
+\sigma(\beta) = \beta', \ \
+\sigma(\gamma_j) = \alpha'_{d_2 - 1 - j}, \ \
+\sigma(\rho_s) = \ell'_s,
+\end{equation}
+where primed arrows belong to $Q(d_2, d_1; q_2, q_1)$. Direct evaluation
+verifies $s'(\sigma(a)) = \tau(t(a))$ and $t'(\sigma(a)) = \tau(s(a))$ on all
+five arrow classes: for $\alpha_i : i \to i + 1$,
+$\tau(i + 1) = d_2 + 1 + (d_1 - 1 - i)$ and
+$\tau(i) = d_2 + 2 + (d_1 - 1 - i)$; for $\beta : d_1 + 1 \to d_1$,
+$\tau(d_1) = d_2 + 1$ and $\tau(d_1 + 1) = d_2$; for
+$\gamma_j : d_1 + 1 + j \to d_1 + 2 + j$,
+$\tau(d_1 + 2 + j) = d_2 - 1 - j$ and $\tau(d_1 + 1 + j) = d_2 - j$; and
+$\tau(0) = N$, $\tau(N) = 0$. Combining $(\tau, \sigma)$ with
+$\Lambda(k, Q)^{\op} \cong \Lambda(k, Q^{\op})$ yields
+$A(d_1, d_2; q_1, q_2)^{\op} \xrightarrow{\sim} A(d_2, d_1; q_2, q_1)$.
+Consecutive vertices $(m, m + 1)$ are joined by $\alpha_m$ for $0 \le m < d_1$,
+by $\beta$ in reverse for $m = d_1$, and by $\gamma_{m - d_1 - 1}$ for
+$d_1 + 1 \le m \le d_1 + d_2$, so $Q$ is connected, and
+Proposition~\ref{prop:radsq}(2)--(3) shows that $A$ is nontrivial, connected,
+and basic on both sides.
+\end{proof}
+
+\section{Finitistic Dimensions and Module Classification}\label{sec:class}
+
+\subsection{Projective dimensions of simples and Theorem~\ref{thm:struct}(3)}
+
+\begin{lemma}[Simple modules over $A(d_1, d_2; q_1, q_2)$]\label{lem:simples}
+Let $d_1, d_2, q_1, q_2 \ge 1$, put $A = A(d_1, d_2; q_1, q_2)$, and set
+$N = d_1 + d_2 + 1$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For $1 \le v \le d_1$, one has $\pd_A(S_v) = d_1 - v$.
+\item For $v = 0$ and for every $d_1 + 1 \le v \le N$, one has
+$\pd_A(S_v) = +\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Write $v = d_1 - t$ ($0 \le t \le d_1 - 1$) and induct on $t$. At $t = 0$,
+vertex $d_1$ is a sink, so $\pd_A(S_{d_1}) = 0$ by Lemma~\ref{lem:cover}(1).
+For $1 \le v \le d_1 - 1$, the unique outgoing arrow is
+$\alpha_v : v \to v + 1$, giving $0 \to S_{v+1} \to P_v \to S_v \to 0$, and
+Lemma~\ref{lem:hom}(1) yields $\pd_A(S_v) = \pd_A(S_{v+1}) + 1 = d_1 - v$.
+
+(2) Since $q_1, q_2 \ge 1$, the loops $\ell_0$ at $0$ and $\rho_0$ at $N$ give
+$\pd_A(S_0) = \pd_A(S_N) = +\infty$ by Lemma~\ref{lem:cover}(1). Inducting
+downwards across $v = N - 1, \dots, d_1 + 1$, the outgoing arrow
+$\gamma_{v - d_1 - 1} : v \to v + 1$ makes $S_{v+1}$ a direct summand of
+$\ker(P_v \to S_v)$, so $\pd_A(S_{v+1}) = +\infty$ forces
+$\pd_A(S_v) = +\infty$ by Lemma~\ref{lem:hom}(1)--(2).
+\end{proof}
+
+Define the $(1 + q_1)$-dimensional combinatorial left $A$-module $M_{\max}$,
+concentrated at vertex $0$, on basis $\{x_0\} \sqcup \{y_r : 0 \le r < q_1\}$
+with $\bar{\ell}_r x_0 = y_r$ and all other arrow actions zero. Then
+$M_{\max} \cong P_0 / A \bar{\alpha}_0$ fits into the exact sequence
+\begin{equation}\label{eq:mmax}
+0 \to S_1 \xrightarrow{\iota} P_0 \xrightarrow{q_{\mathrm{top}}} M_{\max} \to 0,
+\end{equation}
+is indecomposable by the single-top criterion of
+Proposition~\ref{prop:radsq}(3), and satisfies
+$\pd_A(M_{\max}) = \pd_A(S_1) + 1 = d_1$ by Lemmas~\ref{lem:hom}(1)
+and~\ref{lem:simples}(1).
+
+\begin{proof}[Proof of Theorem~\ref{thm:struct}\textup{(3)}]
+By Lemma~\ref{lem:simples}, every simple $S_v$ with $\pd_A(S_v) < \infty$ lies
+in $1 \le v \le d_1$ and satisfies $\pd_A(S_v) \le d_1 - 1$. Hence
+Lemma~\ref{lem:cover}(4) gives $\pd_A(M) \le d_1$ for every $M \in \Mod(A)$
+with $\pd_A(M) < \infty$. Since $M_{\max}$ is finitely generated with
+$\pd_A(M_{\max}) = d_1$, Lemma~\ref{lem:hom}(4) gives
+$\findim(A) = \Findim(A) = d_1$. Applying this to $A(d_2, d_1; q_2, q_1)$ and
+transporting along Theorem~\ref{thm:struct}(1) yields
+$\findim(A^{\op}) = \Findim(A^{\op}) = d_2$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$2 d_1 + d_2 + 4$}{2d1 + d2 + 4} indecomposables of finite projective
+dimension}
+
+Assume now that $d_1 \ge 2$ and $d_2, q_1, q_2 \ge 1$, put
+$A = A(d_1, d_2; q_1, q_2)$, and set $N = d_1 + d_2 + 1$. Alongside the
+$d_1 + d_2 + 2$ projectives $P_v$ ($0 \le v \le N$), the $d_1 - 1$ non-sink
+simples $S_1, \dots, S_{d_1 - 1}$ (noting $S_{d_1} = P_{d_1}$), and $M_{\max}$,
+define two further combinatorial left $A$-modules:
+\begin{itemize}[leftmargin=2em]
+\item The \emph{source quotient} $C_{\mathrm{src}} = P_{d_1 + 1} / A \bar{\beta}$
+of dimension $2$, with basis $\{z_0, z_1\}$ in degrees $(d_1 + 1, d_1 + 2)$
+and sole nonzero arrow action $\bar{\gamma}_0 z_0 = z_1$. It has single top
+$z_0$, hence is indecomposable, and the exact sequence
+$0 \to S_{d_1} \to P_{d_1 + 1} \to C_{\mathrm{src}} \to 0$ with
+$\pd_A(S_{d_1}) = 0$ yields $\pd_A(C_{\mathrm{src}}) = 1$ by
+Lemma~\ref{lem:hom}(1).
+\item The \emph{bridge-amalgamated module}
+$E_{\mathrm{am}} = (P_{d_1 - 1} \oplus P_{d_1 + 1}) /
+k(\bar{\alpha}_{d_1 - 1}, \bar{\beta})$ of dimension $4$, with basis
+$\{w_0, w_1, w_2, w_3\}$ in pairwise distinct degrees
+$(d_1 - 1, d_1, d_1 + 1, d_1 + 2)$ and nonzero arrow actions
+\[
+\bar{\alpha}_{d_1 - 1} w_0 = w_1, \qquad
+\bar{\beta} w_2 = w_1, \qquad
+\bar{\gamma}_0 w_2 = w_3.
+\]
+Here $d_1 \ge 2$ ensures $d_1 - 1 \ge 1$, so $P_{d_1 - 1}$ has no loops. Any
+idempotent $f \in \End_A(E_{\mathrm{am}})$ acts diagonally as
+$f(w_t) = c_t w_t$ on the four distinct vertex degrees, and linearity under
+$\alpha_{d_1 - 1}, \beta, \gamma_0$ forces $c_0 = c_1 = c_2 = c_3 = c$ with
+$c^2 = c$, so $E_{\mathrm{am}}$ is indecomposable. The short exact sequence
+\begin{equation}\label{eq:eam}
+0 \to S_{d_1} \xrightarrow{(\iota_L, \iota_R)} P_{d_1 - 1} \oplus P_{d_1 + 1}
+\xrightarrow{q_{\mathrm{am}, L} - q_{\mathrm{am}, R}} E_{\mathrm{am}} \to 0
+\end{equation}
+gives $\pd_A(E_{\mathrm{am}}) \le 1$, and $E_{\mathrm{am}}$ is not projective:
+any section $s$ of $q_{\mathrm{am}, L} - q_{\mathrm{am}, R}$ would have
+$s(w_0)_1(*_{d_1 - 1}) = 1$ and $s(w_2)_1(*_{d_1 - 1}) = 0$, giving the
+contradiction
+$1 = (\bar{\alpha}_{d_1 - 1} s(w_0))_1(\bar{\alpha}_{d_1 - 1})
+= (\bar{\beta} s(w_2))_1(\bar{\alpha}_{d_1 - 1}) = 0$. Hence
+$\pd_A(E_{\mathrm{am}}) = 1$.
+\end{itemize}
+Let $\mathcal{I}(d_1, d_2)$ be the index set of size
+$(d_1 + d_2 + 2) + (d_1 - 1) + 3 = 2 d_1 + d_2 + 4$ labelling these modules
+$U_I$, summarised in Table~\ref{tab:indec}.
+
+\begin{table}[ht]
+\centering
+\caption{Indecomposable modules of finite projective dimension over
+$A(d_1, d_2; q_1, q_2)$ for $d_1 \ge 2$ and $d_2, q_1, q_2 \ge 1$, where
+$N = d_1 + d_2 + 1$ (fifth row present for $d_2 \ge 2$).}\label{tab:indec}
+\small
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+$U_I$ & Range & Supported $v : \dim_k(e_v U_I)$ & $\dim_k U_I$ & $\pd_A$ \\
+\midrule
+$P_0$ & $v = 0$ & $0 : 1 + q_1$, $1 : 1$ & $2 + q_1$ & $0$ \\
+$P_v$ & $1 \le v \le d_1 - 1$ & $v : 1$, $v + 1 : 1$ & $2$ & $0$ \\
+$P_{d_1} = S_{d_1}$ & $v = d_1$ & $d_1 : 1$ & $1$ & $0$ \\
+$P_{d_1 + 1}$ & $v = d_1 + 1$ & $d_1 : 1$, $d_1 + 1 : 1$, $d_1 + 2 : 1$ & $3$ & $0$ \\
+$P_v$ & $d_1 + 2 \le v \le N - 1$ & $v : 1$, $v + 1 : 1$ & $2$ & $0$ \\
+$P_N$ & $v = N$ & $N : 1 + q_2$ & $1 + q_2$ & $0$ \\
+$S_m$ & $1 \le m \le d_1 - 1$ & $m : 1$ & $1$ & $d_1 - m$ \\
+$M_{\max}$ & single & $0 : 1 + q_1$ & $1 + q_1$ & $d_1$ \\
+$C_{\mathrm{src}}$ & single & $d_1 + 1 : 1$, $d_1 + 2 : 1$ & $2$ & $1$ \\
+$E_{\mathrm{am}}$ & single & $d_1 - 1, d_1, d_1 + 1, d_1 + 2 : 1$ & $4$ & $1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof of Theorem~\ref{thm:class} and additive multiplicity
+functionals}
+
+\begin{proof}[Proof of Theorem~\ref{thm:class}]
+Let $M \in \Mod(A)$ satisfy $\pd_A(M) < \infty$, and take a minimal projective
+cover $0 \to K \to P \xrightarrow{\pi} M \to 0$ with
+$P = \bigoplus_{v=0}^N P_v^{(\iota_v)}$ and $K \le J P$ by
+Lemma~\ref{lem:cover}(3). Then $\pd_A(K) < \infty$, and since $K$ is
+semisimple, Lemma~\ref{lem:simples}(2) forces $e_v K = 0$ for $v = 0$ and for
+all $d_1 + 1 \le v \le N$ (otherwise $S_v$ would split off from $K$). Hence
+\begin{equation}\label{eq:ker-supp}
+K = \bigoplus_{w = 1}^{d_1} e_w K \le \bigoplus_{w = 1}^{d_1} e_w(J P).
+\end{equation}
+We examine the incoming arrows at each $w \in \{1, \dots, d_1\}$:
+\begin{itemize}[leftmargin=2em]
+\item At $w = 1$, since $d_1 \ge 2$, the sole incoming arrow is
+$\alpha_0 : 0 \to 1$, so
+$e_1(J P) = \bar{\alpha}_0 P_0^{(\iota_0)} \cong k^{(\iota_0)}$, and
+Lemma~\ref{lem:subsp}(1) provides
+$e_0 : k^{(\alpha_0)} \oplus k^{(\beta_0)} \xrightarrow{\sim} k^{(\iota_0)}$
+identifying $e_1 K$ with $k^{(\alpha_0)} \oplus 0$.
+\item At each $2 \le w \le d_1 - 1$ ($t = w - 2$), the sole incoming arrow is
+$\alpha_{w - 1} : w - 1 \to w$, so
+$e_w(J P) = \bar{\alpha}_{w - 1} P_{w - 1}^{(\iota_{w - 1})}
+\cong k^{(\iota_{w - 1})}$, and Lemma~\ref{lem:subsp}(1) provides
+$e_{\mathrm{mid}, t} : k^{(\alpha_{\mathrm{mid}, t})} \oplus
+k^{(\beta_{\mathrm{mid}, t})} \xrightarrow{\sim} k^{(\iota_{t + 1})}$
+identifying $e_{t + 2} K$ with $k^{(\alpha_{\mathrm{mid}, t})} \oplus 0$.
+\item At the sink $w = d_1$, there are exactly two incoming arrows,
+$\alpha_{d_1 - 1} : d_1 - 1 \to d_1$ and $\beta : d_1 + 1 \to d_1$, so
+$e_{d_1}(J P) \cong k^{(\iota_{d_1 - 1})} \oplus k^{(\iota_{d_1 + 1})}$.
+Applying Lemma~\ref{lem:subsp}(2) to the preimage $H_{LR}$ of $e_{d_1} K$
+yields $(\alpha_L, \beta_L, \alpha_R, \beta_R, \gamma_0)$ and isomorphisms
+$e_L, e_R$ characterising $H_{LR}$ via~\eqref{eq:twosub-mem}.
+\item For $v = d_1$ and $d_1 + 2 \le v \le N$, no outgoing arrow at $v$ ends
+in $\{1, \dots, d_1\}$, so $P_v^{(\iota_v)} \cap K = 0$.
+\end{itemize}
+Lifting the inverse base changes $e_0^{-1}$, $e_{\mathrm{mid}, t}^{-1}$,
+$e_L^{-1}$, $e_R^{-1}$ to the corresponding direct sums of combinatorial
+modules and composing with the canonical surjections
+$q_{\mathrm{top}} : P_0 \twoheadrightarrow M_{\max}$,
+$P_w \twoheadrightarrow S_w$,
+$P_{d_1 + 1} \twoheadrightarrow C_{\mathrm{src}}$, and
+$q_{\mathrm{am}, L} - q_{\mathrm{am}, R} : P_{d_1 - 1} \oplus P_{d_1 + 1}
+\twoheadrightarrow E_{\mathrm{am}}$ yields a surjective $A$-linear map
+\begin{equation}\label{eq:phi}
+\Phi : P \twoheadrightarrow
+\bigoplus_{I \in \mathcal{I}(d_1, d_2)} U_I^{(\gamma_I)},
+\end{equation}
+with index sets $\alpha_0$ on $M_{\max}$, $\beta_0$ on $P_0$,
+$\alpha_{\mathrm{mid}, t}$ on $S_{t + 1}$ and $\beta_{\mathrm{mid}, t}$ on
+$P_{t + 1}$ ($0 \le t < d_1 - 2$), $\alpha_L$ on $S_{d_1 - 1}$, $\beta_L$ on
+$P_{d_1 - 1}$, $\alpha_R$ on $C_{\mathrm{src}}$, $\beta_R$ on $P_{d_1 + 1}$,
+$\gamma_0$ on $E_{\mathrm{am}}$, and $\iota_v$ on $P_v$ ($v = d_1$ or
+$d_1 + 2 \le v \le N$). By~\eqref{eq:mmax}, \eqref{eq:eam},
+\eqref{eq:ker-supp}, and Lemma~\ref{lem:subsp}, one has $\ker(\Phi) = K$, so
+$M \cong P / K \cong \bigoplus_{I \in \mathcal{I}(d_1, d_2)} U_I^{(\gamma_I)}$.
+
+To prove pairwise non-isomorphism and multiplicity uniqueness without invoking
+the Krull--Schmidt theorem, define for every finite-dimensional left
+$A$-module $X$ the isomorphism-invariant additive functionals (using
+$q_1, q_2 \ge 1$):
+\begin{equation}\label{eq:mu}
+\begin{aligned}
+\mu_{E_{\mathrm{am}}}(X) &= \dim_k(\bar{\alpha}_{d_1 - 1} X)
+  + \dim_k(\bar{\beta} X) \\
+&\quad - \dim_k(\bar{\alpha}_{d_1 - 1} X + \bar{\beta} X), \\
+\mu_{P_0}(X) &= \dim_k(\bar{\alpha}_0 X), \quad
+  \mu_{M_{\max}}(X) = \dim_k(\bar{\ell}_0 X) - \dim_k(\bar{\alpha}_0 X), \\
+\mu_{P_v}(X) &= \dim_k(\bar{\alpha}_v X) \quad (1 \le v \le d_1 - 2), \\
+\mu_{P_{d_1 - 1}}(X) &= \dim_k(\bar{\alpha}_{d_1 - 1} X)
+  - \mu_{E_{\mathrm{am}}}(X), \\
+\mu_{P_{d_1 + 1}}(X) &= \dim_k(\bar{\beta} X) - \mu_{E_{\mathrm{am}}}(X), \\
+\mu_{C_{\mathrm{src}}}(X) &= \dim_k(\bar{\gamma}_0 X) - \dim_k(\bar{\beta} X), \\
+\mu_{P_{d_1}}(X) &= \dim_k(e_{d_1} X)
+  - \dim_k(\bar{\alpha}_{d_1 - 1} X + \bar{\beta} X), \\
+\mu_{P_v}(X) &= \dim_k(\bar{\gamma}_{v - d_1 - 1} X)
+  \quad (d_1 + 2 \le v \le N - 1), \\
+\mu_{P_N}(X) &= \dim_k(\bar{\rho}_0 X), \\
+\mu_{S_m}(X) &= \dim_k(e_m X) - \dim_k(\bar{\alpha}_{m - 1} X)
+  - \dim_k(\bar{\alpha}_m X) \ (1 \le m < d_1).
+\end{aligned}
+\end{equation}
+Direct inspection of Table~\ref{tab:indec} confirms
+$\mu_I(U_J) = \delta_{I, J}$ for all $I, J \in \mathcal{I}(d_1, d_2)$; in
+particular, on $E_{\mathrm{am}}$ both $\bar{\alpha}_{d_1 - 1} E_{\mathrm{am}}$
+and $\bar{\beta} E_{\mathrm{am}}$ equal $k w_1$, giving
+$\mu_{E_{\mathrm{am}}}(E_{\mathrm{am}}) = 1 + 1 - 1 = 1$ and
+$\mu_{S_{d_1 - 1}}(E_{\mathrm{am}}) = 1 - 0 - 1 = 0$. Hence $U_I \not\cong U_J$
+for $I \ne J$, and $\mu_I\bigl(\bigoplus_J U_J^{c(J)}\bigr) = c(I)$ for every
+$c : \mathcal{I}(d_1, d_2) \to \mathbb{N}$. If $X \in \Mod(A)$ is
+indecomposable with $\pd_A(X) < \infty$, at most one copy across all $I$ and
+$\gamma_I$ in~\eqref{eq:decomp} is nonzero, so $X \cong U_I$ for a unique $I$.
+Consequently, if $M$ is basic with $\pd_A(M) < \infty$, its indecomposable
+summands map injectively into $\mathcal{I}(d_1, d_2)$, giving
+$\mu_I(M) \in \{0, 1\}$ and $\dim_k M < \infty$; more generally, for any
+direct summand $N$ of $M$ ($M \cong N \oplus N'$), additivity
+$\mu_I(N) + \mu_I(N') = \mu_I(M) \le 1$ yields $\mu_I(N) \in \{0, 1\}$ and
+$\dim_k(e_v N) = \sum_I \mu_I(N) \dim_k(e_v U_I)$. Since $d_1 \ge 2$, every
+$I \ne M_{\max}$ has $\pd_A(U_I) \le d_1 - 1$ whereas
+$\pd_A(M_{\max}) = d_1$, so $\pd_A(N) = d_1$ if and only if
+$\mu_{M_{\max}}(N) = 1$ by Lemma~\ref{lem:hom}(2).
+\end{proof}
+
+\section{Realisation Dichotomy, Minimal Witness, and Corner
+Rigidity}\label{sec:dichot}
+
+\subsection{The corner bimodule when \texorpdfstring{$q_1 = q_2$}{q1 = q2}}
+
+For $d_1, d_2, q \ge 1$, put $A = A(d_1, d_2; q, q)$ and
+$B = A(d_2, d_1; q, q) \cong A^{\op}$. Define the $(1 + q)$-dimensional
+$(A, B)$-bimodule $W_{\mathrm{cor}}(q)$ on basis
+$\{x_0\} \sqcup \{y_r : 0 \le r < q\}$, where every basis element lies in left
+$A$-degree $0$ and left $B$-degree $0$ (corresponding to right $A$-degree
+$N = d_1 + d_2 + 1$), with $\bar{\ell}_r^A x_0 = y_r = \bar{\ell}_r^B x_0$ for
+$0 \le r < q$ and all other arrow actions zero. Left and right actions commute
+because every double-arrow product annihilates both $x_0$ and $y_r$. Moreover
+${}_A W_{\mathrm{cor}}(q) = M_{\max}^A$ and
+${}_B W_{\mathrm{cor}}(q) = M_{\max}^B$ are indecomposable (hence basic and a
+fortiori indecomposable over $A^e$) with projective dimensions
+$d_1 = \findim(A)$ and $d_2 = \findim(A^{\op})$, so $W_{\mathrm{cor}}(q)$ is a
+direct-paired two-sided-basic realising bimodule.
+
+\subsection{Congruence and domino collapse on \texorpdfstring{$e_0^A W$}{e0 W} when \texorpdfstring{$q_1 \ne q_2$}{q1 not equal to q2}}
+
+Let $d_1, d_2 \ge 2$ and $q_1, q_2 \ge 1$, put $A = A(d_1, d_2; q_1, q_2)$ and
+$B = A(d_2, d_1; q_2, q_1)$ with $e_R : A^{\op} \xrightarrow{\sim} B$, and let
+$W \in \Mod(A^e)$ be a direct-paired two-sided-basic realising bimodule. When
+$q_1 \ne q_2$, by swapping $A$ and $A^{\op}$ we may assume
+\begin{equation}\label{eq:qgt}
+q_1 > q_2 \ge 1, \qquad \text{so in particular} \qquad q_1 \ge 2.
+\end{equation}
+Set $N = d_1 + d_2 + 1$, let $W_B \in \Mod(B)$ be the pullback of $W_A$ along
+$e_R^{-1}$, and consider the $B$-module direct summand
+\begin{equation}\label{eq:n0}
+N_0 = e_0^A W = \{w \in W : e_0^A w = w\} \le W_B,
+\qquad W_B = N_0 \oplus (1 - e_0^A) W.
+\end{equation}
+Since $W_B$ is basic with $\pd_B(W_B) = d_2 < \infty$ and $d_2 \ge 2$,
+Theorem~\ref{thm:class} applied to $B = A(d_2, d_1; q_2, q_1)$ gives
+$\mu : \mathcal{I}(d_2, d_1) \to \{0, 1\}$ such that
+$Z(v) = \dim_k(e_v^B N_0) = \sum_{I \in \mathcal{I}(d_2, d_1)}
+\mu(I) \dim_k(e_v^B U_I^B)$ satisfies
+\begin{equation}\label{eq:zv}
+\begin{aligned}
+Z(0) &= (1 + q_2)\bigl(\mu(P_0) + \mu(M_{\max})\bigr), \\
+Z(1) &= \mu(P_0) + \mu(P_1) + \mu(S_1)
+  \qquad (d_2 \ge 3), \\
+Z(v) &= \mu(P_{v - 1}) + \mu(P_v) + \mu(S_v)
+  \qquad (2 \le v \le d_2 - 2), \\
+Z(d_2 - 1) &= \mu(P_{d_2 - 2}) + \mu(P_{d_2 - 1}) + \mu(S_{d_2 - 1})
+  + \mu(E_{\mathrm{am}}), \\
+Z(d_2) &= \mu(P_{d_2 - 1}) + \mu(P_{d_2}) + \mu(P_{d_2 + 1})
+  + \mu(E_{\mathrm{am}}), \\
+Z(d_2 + 1) &= \mu(P_{d_2 + 1}) + \mu(C_{\mathrm{src}}) + \mu(E_{\mathrm{am}}), \\
+Z(d_2 + 2) &= \mu(P_{d_2 + 1}) + \mu(P_{d_2 + 2}) + \mu(C_{\mathrm{src}})
+  + \mu(E_{\mathrm{am}}), \\
+Z(v) &= \mu(P_{v - 1}) + \mu(P_v) \qquad (d_2 + 3 \le v \le N - 1), \\
+Z(N) &= \mu(P_{N - 1}) + (1 + q_1) \mu(P_N),
+\end{aligned}
+\end{equation}
+where for $d_2 = 2$ the fourth line already gives
+$Z(1) = \mu(P_0) + \mu(P_1) + \mu(S_1) + \mu(E_{\mathrm{am}})$.
+
+From the left side, Theorem~\ref{thm:class} applied to ${}_A W$ gives left
+multiplicities $\nu : \mathcal{I}(d_1, d_2) \to \{0, 1\}$ with
+$\nu(M_{\max}^A) = 1$, $\nu(P_0^A) \in \{0, 1\}$, and $e_0^A U_I^A = 0$ for
+all $I \notin \{M_{\max}^A, P_0^A\}$. On both $e_0^A M_{\max}^A$ and
+$e_0^A P_0^A$, the kernel of $\bar{\ell}_0^A$ coincides with
+$\bigoplus_{r=0}^{q_1 - 1} \bar{\ell}_r^A(e_0^A U_I^A)$, and each
+$\bar{\ell}_r^A$ has kernel equal to $\ker(\bar{\ell}_0^A)$. Because every
+$\bar{\ell}_r^A$ commutes with $e_v^B$, restricting to $X_v = e_v^B N_0$ and
+setting $d_v = \dim_k(\bar{\ell}_0^A X_v)$ gives
+$\dim_k(\bar{\ell}_r^A X_v) = d_v$ for all $0 \le r < q_1$ and
+$\dim_k \ker(\bar{\ell}_0^A|_{X_v}) = q_1 d_v$, hence the exact
+$(1 + q_1)$-divisibility law
+\begin{equation}\label{eq:div}
+Z(v) = (1 + q_1) d_v \equiv 0 \pmod{1 + q_1}
+\qquad (0 \le v \le N),
+\end{equation}
+together with
+$\sum_{v=0}^N Z(v) = \dim_k N_0 = (1 + q_1)(1 + \nu(P_0^A))
+\in \{1 + q_1, 2(1 + q_1)\}$.
+
+\begin{lemma}[Interior domino collapse]\label{lem:domino}
+Let $d_1, d_2, q_1 \ge 2$ and $q_2 \ge 1$, and let
+$\mu : \mathcal{I}(d_2, d_1) \to \{0, 1\}$ satisfy $1 + q_1 \mid Z(v)$ for all
+$0 \le v \le N$ and $1 + q_1 \le \sum_{v=0}^N Z(v) \le 2(1 + q_1)$, where
+$Z(v)$ is given by~\eqref{eq:zv}.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $Z(v) = 0$ for every interior vertex $1 \le v \le N - 1$, and
+$\mu(I) = 0$ for all $I \notin \{M_{\max}, P_N\}$.
+\item $Z(0) = (1 + q_2) \mu(M_{\max})$ and $Z(N) = (1 + q_1) \mu(P_N)$.
+\item If $q_1 > q_2$, then $Z(0) = 0$, $\mu(M_{\max}) = 0$, $\mu(P_N) = 1$,
+and $\sum_{v=0}^N Z(v) = 1 + q_1$ \textup{(}so $\nu(P_0^A) = 0$\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $q_1 \ge 2$, the modulus satisfies $1 + q_1 \ge 3$, so any nonnegative
+multiple of $1 + q_1$ is either $0$ or at least $3$.
+
+\emph{Step~1 (Middle block).} By~\eqref{eq:zv}, $Z(d_2 + 1) \le 3$. If
+$q_1 \ge 3$, then $1 + q_1 \ge 4$ forces $Z(d_2 + 1) = 0$. If $q_1 = 2$ and
+$Z(d_2 + 1) \ne 0$, then $Z(d_2 + 1) = 3$, forcing
+$\mu(P_{d_2 + 1}) = \mu(C_{\mathrm{src}}) = \mu(E_{\mathrm{am}}) = 1$. Then
+$Z(d_2) \ge 2$ and $Z(d_2 + 2) \ge 3$, so divisibility by $3$ gives
+$Z(d_2) \ge 3$ and $Z(d_2 + 2) \ge 3$, whence
+\[
+\sum_{v=0}^N Z(v) \ge Z(d_2) + Z(d_2 + 1) + Z(d_2 + 2) \ge 9 > 6 = 2(1 + q_1),
+\]
+a contradiction. Thus $Z(d_2 + 1) = 0$ and
+$\mu(P_{d_2 + 1}) = \mu(C_{\mathrm{src}}) = \mu(E_{\mathrm{am}}) = 0$.
+
+\emph{Step~2 (Left propagation).} Now
+$Z(d_2) = \mu(P_{d_2 - 1}) + \mu(P_{d_2}) \le 2 < 1 + q_1$, so $Z(d_2) = 0$
+and $\mu(P_{d_2 - 1}) = \mu(P_{d_2}) = 0$. Inducting downwards for
+$v = d_2 - 1, d_2 - 2, \dots, 1$, once $\mu(P_v) = 0$ (and
+$\mu(E_{\mathrm{am}}) = 0$ at $v = d_2 - 1$) we have
+$Z(v) = \mu(P_{v - 1}) + \mu(S_v) \le 2 < 1 + q_1$, forcing $Z(v) = 0$ and
+$\mu(P_{v - 1}) = \mu(S_v) = 0$; at $v = 1$ this gives $\mu(P_0) = 0$.
+
+\emph{Step~3 (Right propagation).} Since $d_1 \ge 2$, we have
+$d_2 + 2 \le N - 1$, and $Z(d_2 + 2) = \mu(P_{d_2 + 2}) \le 1 < 1 + q_1$ gives
+$Z(d_2 + 2) = \mu(P_{d_2 + 2}) = 0$. Inducting upwards across
+$v = d_2 + 3, \dots, N - 1$ gives $Z(v) = \mu(P_v) \le 1 < 1 + q_1$, hence
+$Z(v) = \mu(P_v) = 0$, including $\mu(P_{N - 1}) = 0$. This proves~(1)
+and~(2).
+
+\emph{Step~4 (Case $q_1 > q_2$).} Since
+$Z(0) = (1 + q_2) \mu(M_{\max}) \le 1 + q_2 < 1 + q_1$, divisibility by
+$1 + q_1$ yields $Z(0) = 0$ and $\mu(M_{\max}) = 0$. Then
+$1 + q_1 \le \sum_{v=0}^N Z(v) = (1 + q_1) \mu(P_N)$ with
+$\mu(P_N) \in \{0, 1\}$ forces $\mu(P_N) = 1$ and
+$\sum_{v=0}^N Z(v) = 1 + q_1$.
+\end{proof}
+
+\begin{proposition}[Non-existence for $q_1 > q_2$]\label{prop:no-gt}
+If $d_1, d_2 \ge 2$ and $q_1 > q_2 \ge 1$, then $A = A(d_1, d_2; q_1, q_2)$
+admits no direct-paired two-sided-basic realising bimodule.
+\end{proposition}
+
+\begin{proof}
+Suppose $W \in \Mod(A^e)$ is a direct-paired two-sided-basic realiser. By
+\eqref{eq:div} and Lemma~\ref{lem:domino}(3), $\nu(P_0^A) = 0$, so
+$\dim_k(\bar{\alpha}_0^A W) = \mu_{P_0^A}({}_A W) = 0$ and
+$\bar{\alpha}_0^A W = 0$. We check that $E = \iota_L(e_0^A) \in A^e$ acts
+$A^e$-linearly on $W$. Multiplication by $E$ commutes with $\iota_R(A^{\op})$
+automatically, and on basis elements of $A$: all vertex idempotents and loops
+$\bar{\ell}_r^A$ commute with $e_0^A$ in $A$; every arrow
+$b \notin \{\ell_0^A, \dots, \ell_{q_1 - 1}^A, \alpha_0^A\}$ obeys
+$\bar{b} e_0^A = 0 = e_0^A \bar{b}$; and for $\alpha_0^A : 0 \to 1$, both
+$\bar{\alpha}_0^A(e_0^A w)$ and $e_0^A(\bar{\alpha}_0^A w)$ vanish because
+$\bar{\alpha}_0^A W = 0$. Thus $W = e_0^A W \oplus (1 - e_0^A) W$ in
+$\Mod(A^e)$ as in~\eqref{eq:idem}. Now $\dim_k(e_0^A W) = 1 + q_1 > 0$, while
+$Z(0) = \dim_k(e_0^B(e_0^A W)) = 0$ whereas
+$\dim_k(e_0^B W_B) \ge 1 + q_2 > 0$ (since $\mu_{M_{\max}^B}(W_B) = 1$),
+yielding a nonzero $y \in e_0^B W_B$ with $e_0^A y = 0$. This contradicts
+indecomposability of $W$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichot}]
+(1) When $q_1 = q_2 = q$, $W_{\mathrm{cor}}(q)$ is a direct-paired realiser.
+Conversely, Proposition~\ref{prop:no-gt} rules out $q_1 > q_2$, and when
+$q_2 > q_1$, transporting $W$ along the isomorphism
+$A(d_1, d_2; q_1, q_2)^e \cong A(d_2, d_1; q_2, q_1)^e$ obtained by
+swapping the two tensor factors and applying
+$e_R : A^{\op} \cong A(d_2, d_1; q_2, q_1)$ yields a direct-paired realiser for $A(d_2, d_1; q_2, q_1)$ with
+$q_2 > q_1 \ge 1$, contradicting Proposition~\ref{prop:no-gt}.
+
+(2) If $W$ satisfies~\eqref{eq:cross}, then $\pd_A({}_A W) = d_2 \le
+\Findim(A) = d_1$ and $\pd_{A^{\op}}(W_A) = d_1 \le \Findim(A^{\op}) = d_2$ by
+Theorem~\ref{thm:struct}(3), so $d_1 = d_2$, reducing~\eqref{eq:cross}
+to~\eqref{eq:direct} and forcing $q_1 = q_2$ by~(1). The converse holds by~(1).
+
+(3) Immediate from~(1), (2), and Theorem~\ref{thm:struct}(3).
+
+(4) Specialising Theorem~\ref{thm:struct} and~(3) to $(2, 2; 2, 1)$ gives a
+connected two-sided-basic $k$-algebra of dimension $2(2 + 2) + 2 + 1 + 3 = 14$
+(hence nontrivial) with $\findim = \Findim = 2$ on both sides and no direct-
+or cross-paired two-sided-basic realising bimodule over any field $k$.
+\end{proof}
+
+\subsection{Balanced corner rigidity and non-tilting at \texorpdfstring{$q \ge 2$}{q >= 2}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:rigid}]
+Let $d_1, d_2, q \ge 2$, put $A = A(d_1, d_2; q, q)$ and
+$B = A(d_2, d_1; q, q)$ with $e_R : A^{\op} \xrightarrow{\sim} B$, and let
+$W \in \Mod(A^e)$ be any direct-paired two-sided-basic realiser
+($W_{\mathrm{cor}}(q)$ verifies existence). Applying~\eqref{eq:div} and
+Lemma~\ref{lem:domino}(1)--(2) to $N_0 = e_0^A W \le W_B$ gives $Z(v) = 0$ for
+$1 \le v \le N - 1$, $Z(0) = (1 + q) \mu(M_{\max}^B)$, and
+$Z(N) = (1 + q) \mu(P_N^B)$, with
+$Z(0) + Z(N) = (1 + q)(1 + \nu(P_0^A))$; applying the symmetric statement to
+$M_0 = e_0^B W \le {}_A W$ yields in particular
+\begin{equation}\label{eq:e10}
+e_1^A(e_0^B W) = 0 \qquad \text{and} \qquad e_1^B(e_0^A W) = 0.
+\end{equation}
+
+First, $\mu(M_{\max}^B) = 1$: otherwise $Z(0) = 0$, forcing $\mu(P_N^B) = 1$
+and $\nu(P_0^A) = 0$, and the proof of Proposition~\ref{prop:no-gt} splits
+$W = e_0^A W \oplus (1 - e_0^A) W$ nontrivially.
+
+Second, $\mu(P_N^B) = 0$. Suppose instead that $\mu(P_N^B) = 1$, and set
+$E_{0, 0} = \iota_L(e_0^A) \iota_R(e_R^{-1}(e_0^B)) \in A^e$. For left
+$A$-linearity of $w \mapsto E_{0, 0} w = e_0^A(e_0^B w)$, all basis elements
+of $A$ other than $\bar{\alpha}_0^A$ either commute with $e_0^A$ or annihilate
+it on both sides, whereas $e_0^A(\bar{\alpha}_0^A w) = 0$ and
+\[
+\bar{\alpha}_0^A\bigl(e_0^A(e_0^B w)\bigr)
+= e_1^A\bigl(\bar{\alpha}_0^A(e_0^B w)\bigr)
+= e_1^A\bigl(e_0^B(\bar{\alpha}_0^A w)\bigr) = 0
+\]
+by~\eqref{eq:e10}; right $A$-linearity holds symmetrically via the second
+identity of~\eqref{eq:e10}. Yet $Z(0) = 1 + q > 0$ provides a nonzero
+$x \in e_0^B N_0$ with $E_{0, 0} x = x$, and $Z(N) = 1 + q > 0$ provides a
+nonzero $y \in e_N^B N_0$ with $E_{0, 0} y = 0$ (since $0 \ne N$),
+contradicting indecomposability of $W$ by~\eqref{eq:idem}.
+
+Thus $\dim_k(e_0^A W) = Z(0) = 1 + q$, forcing $\nu(P_0^A) = 0$ and
+$\bar{\alpha}_0^A W = 0$. As in Proposition~\ref{prop:no-gt}, $\iota_L(e_0^A)$
+acts as an $A^e$-linear idempotent on $W$ with $e_0^A W \ne 0$, so
+indecomposability forces $W = e_0^A W$, and $Z(v) = 0$ for all $v \ne 0$ gives
+$W = e_0^A W e_N^A$ and $\dim_k W = 1 + q$. Since $\nu(M_{\max}^A) = 1$ and
+$\dim_k M_{\max}^A = 1 + q = \dim_k W$, all other left multiplicities vanish
+and ${}_A W \cong M_{\max}^A$ is indecomposable; symmetrically
+$W_B \cong M_{\max}^B$, so $W_A$ is indecomposable. Finally, $e_1^A \ne 0$
+annihilates ${}_A W$ and $e_R^{-1}(e_1^B) \ne 0$ annihilates $W_A$, so neither
+${}_A W$ nor $W_A$ is faithful, and Lemma~\ref{lem:faith} rules out
+generalised tilting on both sides.
+\end{proof}
+
+In particular, for $d \ge 2$ and $q \ge 2$, the self-opposite algebra
+$A(d, d; q, q)$ of dimension $4 d + 2 q + 3$ (smallest case $A(2, 2; 2, 2)$ of
+dimension $15$) admits an indecomposable two-sided-basic realiser yet admits
+no tilting realiser on either side.
+
+\section{Hypothesis Sharpness and the Threshold Bridge Bimodule}\label{sec:sharp}
+
+\subsection{Decomposable and Rickard tensor realisers}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}\textup{(2)}]
+Put $A = A(d_1, d_2; q_1, q_2)$, $B = A(d_2, d_1; q_2, q_1) \cong A^{\op}$,
+and $N = d_1 + d_2 + 1$. The terminal projective $P_N^B$ has dimension
+$1 + q_1$ and $q_1$ loops acting on its top identically to the loops of
+$M_{\max}^A$, yielding a $(1 + q_1)$-dimensional $(A, B)$-bimodule $W_1$ with
+${}_A W_1 \cong M_{\max}^A$ and ${}_B W_1 \cong P_N^B$; dually there is a
+$(1 + q_2)$-dimensional $(A, B)$-bimodule $W_2$ with ${}_A W_2 \cong P_N^A$
+and ${}_B W_2 \cong M_{\max}^B$. Then $W = W_1 \oplus W_2$ is decomposable
+over $A^e$ of dimension $2 + q_1 + q_2$. Since
+$\pd_A(M_{\max}^A) = d_1 \ge 1 \ne 0 = \pd_A(P_N^A)$, the summands of
+${}_A W \cong M_{\max}^A \oplus P_N^A$ are non-isomorphic indecomposables, so
+${}_A W$ is basic with $\pd_A({}_A W) = d_1 = \findim(A)$, and symmetrically
+$W_A$ is basic with $\pd_{A^{\op}}(W_A) = d_2 = \findim(A^{\op})$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}\textup{(3)}]
+Form $W = M_{\max}^A \otimes_k M_{\max}^B$ on the basis $\{e_{x, y}\}$ with
+$(x, y) \in (\{*\} \sqcup \{0, \dots, q_1 - 1\}) \times
+(\{*\} \sqcup \{0, \dots, q_2 - 1\})$, all in bidegree $(0_A, 0_B)$, and
+nonzero arrow actions $\bar{\ell}_r^A e_{*, y} = e_{r, y}$ ($0 \le r < q_1$)
+and $\bar{\ell}_s^B e_{x, *} = e_{x, s}$ ($0 \le s < q_2$), which commute
+since $\bar{\ell}_r^A \bar{\ell}_s^B e_{*, *} = e_{r, s} =
+\bar{\ell}_s^B \bar{\ell}_r^A e_{*, *}$. If $f \in \End_{A^e}(W)$ satisfies
+$f^2 = f$, write
+$f(e_{*, *}) = c e_{*, *} + \sum_r \lambda_r e_{r, *}
++ \sum_s \mu_s e_{*, s} + \sum_{r, s} \nu_{r, s} e_{r, s}$; bimodule linearity
+gives $f(e_{r, *}) = c e_{r, *} + \sum_s \mu_s e_{r, s}$,
+$f(e_{*, s}) = c e_{*, s} + \sum_r \lambda_r e_{r, s}$, and
+$f(e_{r, s}) = c e_{r, s}$. Comparing coordinates of
+$f^2(e_{*, *}) = f(e_{*, *})$ gives $c^2 = c \in \{0, 1\}$, then
+$2 c \lambda_r = \lambda_r$ and $2 c \mu_s = \mu_s$ (forcing
+$\lambda_r = \mu_s = 0$ in every characteristic), and then
+$2 c \nu_{r, s} = \nu_{r, s}$ (forcing $\nu_{r, s} = 0$), so $W$ is
+indecomposable over $A^e$.
+
+Next, ${}_A W \cong (M_{\max}^A)^{1 + q_2}$ and
+$W_B \cong (M_{\max}^B)^{1 + q_1}$ have projective dimensions
+$d_1 = \findim(A)$ and $d_2 = \findim(A^{\op})$ by Lemma~\ref{lem:hom}(2). For
+all $d_1, d_2, q_1 \ge 1$ and $m \ge 2$, the power $L^m = (M_{\max}^A)^m$ is
+not basic: if $L^m \cong \bigoplus_{i=1}^n T_i$ with indecomposable $T_i$,
+embeddings $\iota_i : T_i \hookrightarrow L^m$, and retractions
+$\pi_i : L^m \twoheadrightarrow T_i$, then some $t \in T_i$ and factor $j_0$
+satisfy $(\iota_i(t))_{j_0}(*) \ne 0$ (otherwise $\iota_i(T_i)$ lies in the
+radical $\sum_{j, r} k \bar{\ell}_r^A u_j$, forcing
+$T_i = \pi_i \iota_i(T_i) \le \sum_r \bar{\ell}_r^A T_i$ and hence
+$\iota_i(T_i) = 0$). Rescaling to $(\iota_i(t'))_{j_0}(*) = 1$ and setting
+$t'' = t' - \sum_{r=0}^{q_1 - 1} (\iota_i(t'))_{j_0}(r) \bar{\ell}_r^A t'$
+produces an $A$-linear section $\phi : L \to T_i$ of
+$\mathrm{pr}_{j_0} \circ \iota_i : T_i \to L$, so indecomposability forces
+$T_i \cong L$ for every $i$. Dimension comparison yields $n = m \ge 2$ and
+$T_1 \cong L \cong T_2$. Since $1 + q_2 \ge 2$ and $1 + q_1 \ge 2$, neither
+${}_A W$ nor $W_A$ is basic.
+\end{proof}
+
+\subsection{The self-dual bridge bimodule at \texorpdfstring{$d_1 = d_2 = 1$}{d1 = d2 = 1}}
+
+For $d_1 = d_2 = 1$ and arbitrary $q_1, q_2 \ge 1$, the algebra
+$A = A(1, 1; q_1, q_2)$ on $\{0, 1, 2, 3\}$ has arrows $\ell_r : 0 \to 0$
+($0 \le r < q_1$), $\alpha_0 : 0 \to 1 \leftarrow 2 : \beta$,
+$\gamma_0 : 2 \to 3$, and $\rho_s : 3 \to 3$ ($0 \le s < q_2$), dimension
+$7 + q_1 + q_2$, opposite $B = A(1, 1; q_2, q_1)$ (with primed arrows
+$\ell'_s, \alpha'_0, \beta', \gamma'_0, \rho'_r$), and
+$\findim(A) = \Findim(A) = \findim(A^{\op}) = \Findim(A^{\op}) = 1$.
+
+\begin{table}[ht]
+\centering
+\caption{Bidegrees, nonzero arrow actions, and left and right summands of the
+$(10 + q_1 + q_2)$-dimensional bridge bimodule $W_{\mathrm{br}}(q_1, q_2)$
+over $A(1, 1; q_1, q_2)$ ($0 \le r < q_1$, $0 \le s < q_2$).}\label{tab:bridge}
+\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+$x$ & $(\tdeg_L, \tdeg_R)$ & $A$-actions & $B$-actions & ${}_A W$ & ${}_B W$ \\
+\midrule
+$b_0$ & $(0, 3)$ & $\ell_r \mapsto u_r$, $\alpha_0 \mapsto b_1$ & $\rho'_r \mapsto u_r$ & $E_1$ & $P_3^B$ \\
+$u_r$ & $(0, 3)$ & none & none & $E_1$ & $P_3^B$ \\
+$b_1$ & $(1, 3)$ & none & none & $E_1$ & $C_{\mathrm{src}}^B$ \\
+$b_2$ & $(1, 2)$ & none & $\gamma'_0 \mapsto b_1$ & $P_2^A$ & $C_{\mathrm{src}}^B$ \\
+$b_3$ & $(2, 3)$ & $\beta \mapsto b_1$, $\gamma_0 \mapsto b_6$ & none & $E_1$ & $P_2^B$ \\
+$b_4$ & $(2, 2)$ & $\beta \mapsto b_2$, $\gamma_0 \mapsto b_7$ & $\beta' \mapsto b_5$, $\gamma'_0 \mapsto b_3$ & $P_2^A$ & $P_2^B$ \\
+$b_5$ & $(2, 1)$ & $\gamma_0 \mapsto b_8$ & none & $C_{\mathrm{src}}^A$ & $P_2^B$ \\
+$b_6$ & $(3, 3)$ & none & none & $E_1$ & $E_1^B$ \\
+$b_7$ & $(3, 2)$ & none & $\beta' \mapsto b_8$, $\gamma'_0 \mapsto b_6$ & $P_2^A$ & $E_1^B$ \\
+$b_8$ & $(3, 1)$ & none & none & $C_{\mathrm{src}}^A$ & $E_1^B$ \\
+$b_9$ & $(3, 0)$ & $\rho_s \mapsto v_s$ & $\ell'_s \mapsto v_s$, $\alpha'_0 \mapsto b_8$ & $P_3^A$ & $E_1^B$ \\
+$v_s$ & $(3, 0)$ & none & none & $P_3^A$ & $E_1^B$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}\textup{(4)}]
+Define $W_{\mathrm{br}}(q_1, q_2)$ of dimension $10 + q_1 + q_2$ on the basis
+$\{b_0, \dots, b_9\} \sqcup \{u_r : 0 \le r < q_1\} \sqcup
+\{v_s : 0 \le s < q_2\}$, equipped with the duality bijection $\sigma$ to the
+basis of $W_{\mathrm{br}}(q_2, q_1)$ acting as
+$(0\; 9)(1\; 8)(2\; 5)(3\; 7)$ on core indices (fixing $4$ and $6$) and
+exchanging $u_r \leftrightarrow v'_r$ and $v_s \leftrightarrow u'_s$. Set
+$\tdeg_L$, $\tdeg_R(x) = \tdeg_L(\sigma(x))$, the left $A$-action, and the
+conjugate left $B$-action $b \cdot_R x = \sigma^{-1}(b \cdot_L \sigma(x))$ as
+in Table~\ref{tab:bridge}.
+
+\emph{Step~1 (Bimodule axioms).} Every left arrow image belongs to the span
+of $\{u_r, b_1, b_2, b_6, b_7, b_8, v_s\}$, which is killed by all left
+arrows, so $J_A^2 = 0$, and $J_B^2 = 0$ by $\sigma$-conjugacy. Each left arrow
+preserves $\tdeg_R$ and each right arrow preserves $\tdeg_L$. On the central
+pivot $b_4$, the nonzero double-arrow composites form three commuting squares,
+\begin{align*}
+\bar{\beta} \cdot_L (\bar{\gamma}'_0 \cdot_R b_4)
+  &= \bar{\beta} \cdot_L b_3 = b_1 = \bar{\gamma}'_0 \cdot_R b_2
+  = \bar{\gamma}'_0 \cdot_R (\bar{\beta} \cdot_L b_4), \\
+\bar{\gamma}_0 \cdot_L (\bar{\gamma}'_0 \cdot_R b_4)
+  &= \bar{\gamma}_0 \cdot_L b_3 = b_6 = \bar{\gamma}'_0 \cdot_R b_7
+  = \bar{\gamma}'_0 \cdot_R (\bar{\gamma}_0 \cdot_L b_4), \\
+\bar{\gamma}_0 \cdot_L (\bar{\beta}' \cdot_R b_4)
+  &= \bar{\gamma}_0 \cdot_L b_5 = b_8 = \bar{\beta}' \cdot_R b_7
+  = \bar{\beta}' \cdot_R (\bar{\gamma}_0 \cdot_L b_4),
+\end{align*}
+while $\bar{\beta} \cdot_L (\bar{\beta}' \cdot_R b_4) = 0 =
+\bar{\beta}' \cdot_R (\bar{\beta} \cdot_L b_4)$; all double-arrow products on
+$b_0$, $b_9$, and every remaining basis vector vanish on both sides. Thus
+$W_{\mathrm{br}}(q_1, q_2) \in \Mod(A^e)$.
+
+\emph{Step~2 (Two-sided basicness and projective dimension $1$).} Grouping the
+basis by the fifth column of Table~\ref{tab:bridge} yields
+\begin{equation}\label{eq:wbr}
+{}_A W_{\mathrm{br}}(q_1, q_2) \cong
+E_1 \oplus P_2^A \oplus C_{\mathrm{src}}^A \oplus P_3^A,
+\end{equation}
+where $E_1 = \tspan_k\{b_0, u_0, \dots, u_{q_1 - 1}, b_1, b_3, b_6\} \cong
+(P_0^A \oplus P_2^A) / k(\bar{\alpha}_0, \bar{\beta})$ has dimension $4 + q_1$,
+$P_2^A = \tspan_k\{b_4, b_2, b_7\}$ has dimension $3$,
+$C_{\mathrm{src}}^A = \tspan_k\{b_5, b_8\}$ has dimension $2$, and
+$P_3^A = \tspan_k\{b_9, v_0, \dots, v_{q_2 - 1}\}$ has dimension $1 + q_2$.
+Here $P_2^A, C_{\mathrm{src}}^A, P_3^A$ are indecomposable with projective
+dimensions $0, 1, 0$. For $E_1$, if $f \in \End_A(E_1)$ satisfies $f^2 = f$,
+setting $c = f(b_0)(b_0)$ and using degree preservation and linearity under
+$\alpha_0, \beta, \gamma_0, \ell_r$ gives $f(b_1) = c b_1$, $f(b_3) = c b_3$,
+$f(b_6) = c b_6$, $f(u_r) = c u_r$, and $f(b_0) = c b_0 + \sum_r \lambda_r u_r$
+with $c^2 = c$ and $2 c \lambda_r = \lambda_r$, so $\lambda_r = 0$ and
+$E_1$ is indecomposable; moreover
+$0 \to S_1 \to P_0^A \oplus P_2^A \to E_1 \to 0$ with $\pd_A(S_1) = 0$ and the
+same non-splitting check as for~\eqref{eq:eam} yields $\pd_A(E_1) = 1$. The
+four summands in~\eqref{eq:wbr} have pairwise distinct support sets in
+$\{0, 1, 2\}$, namely $\{0, 1, 2\}$, $\{1, 2\}$, $\{2\}$, and $\emptyset$, so
+${}_A W_{\mathrm{br}}(q_1, q_2)$ is basic of projective dimension
+$\max(1, 0, 1, 0) = 1 = \findim(A)$. By $\sigma$-conjugacy, $W_A$ is basic of
+projective dimension $1 = \findim(A^{\op})$.
+
+\emph{Step~3 (Bimodule indecomposability).} Let
+$f \in \End_{A^e}(W_{\mathrm{br}}(q_1, q_2))$ satisfy $f^2 = f$. The eight
+vectors $b_1, \dots, b_8$ occupy eight pairwise distinct one-dimensional
+bidegrees $(1, 3)$, $(1, 2)$, $(2, 3)$, $(2, 2)$, $(2, 1)$, $(3, 3)$,
+$(3, 2)$, $(3, 1)$ disjoint from $(0, 3)$ and $(3, 0)$, so $f(b_i) = c_i b_i$
+for $1 \le i \le 8$. Setting $c = c_4$, the transitions from $b_4$ give
+$c_2 = c_7 = c_5 = c_3 = c$, those from $b_3$ give $c_1 = c_6 = c$, and that
+from $b_5$ gives $c_8 = c$. In bidegree $(0, 3)$, the relation
+$\bar{\alpha}_0 \cdot_L f(b_0) = f(b_1) = c b_1$ yields
+$f(b_0) = c b_0 + \sum_r \lambda_r u_r$ and $f(u_r) = c u_r$; in bidegree
+$(3, 0)$, $\bar{\alpha}'_0 \cdot_R f(b_9) = f(b_8) = c b_8$ yields
+$f(b_9) = c b_9 + \sum_s \mu_s v_s$ and $f(v_s) = c v_s$. Finally $c^2 = c$,
+$2 c \lambda_r = \lambda_r$, and $2 c \mu_s = \mu_s$ force $\lambda_r = 0$,
+$\mu_s = 0$, and $f = c \cdot \id \in \{0, \id\}$ in every characteristic
+(indeed $\End_{A^e}(W_{\mathrm{br}}(q_1, q_2))$ is local of dimension
+$1 + q_1 + q_2$ with residue field $k$).
+\end{proof}
+
+Table~\ref{tab:summary} collects the complete behaviour established by
+Theorems~\ref{thm:struct}--\ref{thm:sharp} over any field $k$; in particular,
+the minimal symmetric counterexample $A(2, 2; 2, 1)$ has dimension $14$ ($6$
+vertices and $8$ arrows) and applies uniformly across all characteristics and
+universes.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of realisation, rigidity, and hypothesis-sharpness regimes
+over any field $k$ ($\Findim = \findim$ on both sides in every
+row; $d_1, d_2, q_1, q_2 \ge 1$).}\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+Regime & $\findim$ & \eqref{eq:direct} & \eqref{eq:cross} & Tilting & Witness / mechanism \\
+\midrule
+Basic conn., $d_1 = d_2 = 0$ & $(0, 0)$ & yes & yes & yes & $W = A$ ($\dim_k A$) \\
+$A(1, 1; q_1, q_2)$ & $(1, 1)$ & yes & yes & --- & $W_{\mathrm{br}}$ ($\dim 10 + q_1 + q_2$) \\
+$d_1, d_2 \ge 2$, $q_1 \ne q_2$ & $(d_1, d_2)$ & no & no & no & Domino on $e_0 W$ \\
+$A(2, 2; 2, 1)$ ($\dim 14$) & $(2, 2)$ & no & no & no & Minimal witness \\
+$d_1 \ne d_2 \ge 2$, $q_1 = q_2 = q$ & $(d_1, d_2)$ & yes & no & no ($q \ge 2$) & $W_{\mathrm{cor}}(q)$ ($\dim 1 + q$) \\
+$A(d, d; q, q)$, $d, q \ge 2$ & $(d, d)$ & yes & yes & no & Unfaithful corner \\
+Drop indecomposable & $(d_1, d_2)$ & yes & $d_1 = d_2$ & --- & $W_1 \oplus W_2$ ($2 + q_1 + q_2$) \\
+Drop basicness & $(d_1, d_2)$ & yes & $d_1 = d_2$ & --- & $M_{\max}^A \otimes_k M_{\max}^B$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+All definitions, instances, and theorems in this paper are formally verified
+in Lean~4 with Mathlib in \texttt{Mathoverflow320543.lean}, polymorphic
+over an arbitrary universe \texttt{u} and field \texttt{k : Type u}, without
+\texttt{sorry} and using only the standard axioms \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}. Below is the exact
+correspondence between the sections of this paper and all $45$ public
+declarations ($26$ definitions, structures, inductives, and instances and $19$
+exported theorems) in \texttt{Mathoverflow320543.lean}:
+
+{\raggedright
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Homological and bimodule interfaces and $\findim = 0$
+\textup{(}Sections~\ref{sec:intro}--\ref{sec:prelim}\textup{)}:}
+\leandecl{finitisticDimension}{85},
+\leandecl{bigFinitisticDimension}{91},
+\leandecl{IsIndecomposable}{97},
+\leandecl{IsBasicModule}{102},
+\leandecl{IsConnectedRing}{110},
+\leandecl{leftRestrict}{115},
+\leandecl{rightRestrict}{121},
+\leandecl{IsDirectRealisingBimodule}{130},
+\leandecl{IsCrossRealisingBimodule}{141},
+\leandecl{IsFaithfulModule}{150},
+\leandecl{IsGeneralisedTiltingModule}{157}, and
+\leandecl{regularBimodule\lu realises\lu zero}{1122}
+\textup{(}Theorem~\ref{thm:sharp}(1) and Proposition~\ref{prop:zero}\textup{)}.
+\item \emph{General radical-square-zero bound quiver algebras
+\textup{(}Section~\ref{sec:radsq}\textup{)}:}
+\leandecl{QuiverSpec}{1370},
+\leandecl{QuiverSpec.opp}{1377},
+\leandecl{QuiverSpec.IsConnected}{1382},
+\leandecl{RadSqZeroAlg}{1389},
+\leandecl{instRingRadSqZeroAlg}{1400},
+\leandecl{instAlgebraRadSqZeroAlg}{1455},
+\leandecl{instModuleFiniteRadSqZeroAlg}{1483},
+\leandecl{oppAlgEquiv}{1497},
+\leandecl{radSqZeroAlg\lu finrank}{1517},
+\leandecl{radSqZeroAlg\lu isConnectedRing}{1596}, and
+\leandecl{radSqZeroAlg\lu isBasicModule}{2320}
+\textup{(}Proposition~\ref{prop:radsq}\textup{)}.
+\item \emph{Chain-bridge-loop family and module classification
+\textup{(}Sections~\ref{sec:radsq}--\ref{sec:class}\textup{)}:}
+\leandecl{algebraFinrank}{2764},
+\leandecl{ChainVert}{2772},
+\leandecl{ChainArr}{2778},
+\leandecl{chainArrEquiv}{2787},
+\leandecl{instFintypeChainArr}{2810},
+\leandecl{chainQuiver}{2816},
+\leandecl{ChainAlg}{2841},
+\leandecl{chainAlg\lu finrank}{2920},
+\leandecl{chainAlg\lu opp\lu algEquiv}{2931},
+\leandecl{chainAlg\lu isConnectedRing}{2936},
+\leandecl{chainAlg\lu isBasicModule}{2968},
+\leandecl{chainAlg\lu finitisticDimension}{3512}
+\textup{(}Theorem~\ref{thm:struct}\textup{)}, and
+\leandecl{chainAlg\lu finPd\lu classification}{6287}
+\textup{(}Theorem~\ref{thm:class}\textup{)}.
+\item \emph{Dichotomy, $14$-dimensional witness, and corner rigidity
+\textup{(}Section~\ref{sec:dichot}\textup{)}:}
+\leandecl{chainAlg\lu direct\lu realising\lu iff}{7181},
+\leandecl{chainAlg\lu cross\lu realising\lu iff}{7197},
+\leandecl{chainAlg\lu symmetric\lu realising\lu iff}{7233},
+\leandecl{minimalWitness\lu counterexample}{7249}
+\textup{(}Theorem~\ref{thm:dichot}\textup{)}, and
+\leandecl{chainAlg\lu corner\lu rigidity}{7506}
+\textup{(}Theorem~\ref{thm:rigid}\textup{)}.
+\item \emph{Hypothesis sharpness, $d_1 = d_2 = 1$ bridge bimodule, and main
+disproof \textup{(}Sections~\ref{sec:dichot}--\ref{sec:sharp}\textup{)}:}
+\leandecl{decomposableRealiser\lu exists}{7757},
+\leandecl{rickardTensorRealiser\lu exists}{8079},
+\leandecl{thresholdOne\lu bridgeBimodule\lu exists}{9003}
+\textup{(}Theorem~\ref{thm:sharp}(2)--(4)\textup{)}, and
+\leandecl{not\lu every\lu connected\lu basic\lu algebra\lu realises}{9278}
+\textup{(}Theorem~\ref{thm:dichot}(4), explicitly restricted to nontrivial
+connected finite-dimensional two-sided-basic algebras\textup{)}.
+\end{itemize}
+\par}
+
+\begin{thebibliography}{9}
+
+\bibitem{ASS06}
+Ibrahim Assem, Daniel Simson, and Andrzej Skowronski,
+\emph{Elements of the Representation Theory of Associative Algebras. Vol.~1:
+Techniques of Representation Theory}, London Mathematical Society Student
+Texts, vol.~65, Cambridge University Press, Cambridge, 2006.
+\url{https://doi.org/10.1017/CBO9780511614309}
+
+\bibitem{AR91}
+Maurice Auslander and Idun Reiten,
+\emph{Applications of contravariantly finite subcategories},
+Advances in Mathematics \textbf{86} (1991), no.~1, 111--152.
+\url{https://doi.org/10.1016/0001-8708(91)90037-8}
+
+\bibitem{Bas60}
+Hyman Bass,
+\emph{Finitistic dimension and a homological generalization of semi-primary
+rings}, Transactions of the American Mathematical Society \textbf{95} (1960),
+no.~3, 466--488.
+\url{https://doi.org/10.1090/S0002-9947-1960-0157984-8}
+
+\bibitem{GKK91}
+Edward~L. Green, Ellen Kirkman, and James Kuzmanovich,
+\emph{Finitistic dimensions of finite dimensional monomial algebras},
+Journal of Algebra \textbf{136} (1991), no.~1, 37--50.
+\url{https://doi.org/10.1016/0021-8693(91)90062-D}
+
+\bibitem{GZH91}
+Edward~L. Green and Birge Zimmermann-Huisgen,
+\emph{Finitistic dimension of artinian rings with vanishing radical cube},
+Mathematische Zeitschrift \textbf{206} (1991), no.~1, 505--526.
+\url{https://doi.org/10.1007/BF02571358}
+
+\bibitem{Iwa79}
+Yasuo Iwanaga,
+\emph{On rings with finite self-injective dimension},
+Communications in Algebra \textbf{7} (1979), no.~4, 393--414.
+\url{https://doi.org/10.1080/00927877908822356}
+
+\bibitem{Mar19}
+Mare,
+\emph{Finitistic dimension via a bimodule},
+MathOverflow question~320543 (asked January~10, 2019).
+\url{https://mathoverflow.net/questions/320543}
+
+\bibitem{Miy86}
+Yoichi Miyashita,
+\emph{Tilting modules of finite projective dimension},
+Mathematische Zeitschrift \textbf{193} (1986), no.~1, 113--146.
+\url{https://doi.org/10.1007/BF01163359}
+
+\bibitem{Wak88}
+Takayoshi Wakamatsu,
+\emph{On modules with trivial self-extensions},
+Journal of Algebra \textbf{114} (1988), no.~1, 106--114.
+\url{https://doi.org/10.1016/0021-8693(88)90215-3}
+
+\end{thebibliography}
+
+\end{document}
