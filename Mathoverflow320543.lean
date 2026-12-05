@@ -192,7 +192,7 @@ private abbrev aG {I : Type*} {M : I → Type*} [DecidableEq I] [∀ i, Zero (M 
  := @Pi.single_eq_same I M _ _
 private abbrev aK {X p} {a b : Subtype p} := @Subtype.ext X p a b
 private abbrev aX {n} {a b : Fin n} := @Fin.ext n a b
-private abbrev bl {X} := @ULift.ext X
+private lemma bl {X : Type*} (a b : ULift X) (h : a.down = b.down) : a = b := ULift.ext h
 private abbrev bh {X M} [Zero M] {f g : X →₀ M} := @Finsupp.ext X M _ f g
 private abbrev br {X} [Subsingleton X] := @Subsingleton.elim X _
 private abbrev bg {X} {a b : X} := @Option.some.inj X a b
@@ -1012,7 +1012,7 @@ private theorem gw {k A : Type u} [aY k] [Ring A] [Algebra k A] (W : ModuleCat.{
  (hne : ∃ w : W, (ax e : av k A Aᵐᵒᵖ) • w ≠ 0) : ∀ w:W,(ax e:av k A Aᵐᵒᵖ)•w=w:=by
  let E:av k A Aᵐᵒᵖ:=ax e;have ox:∀ w:W,E•(E•w)=E•w:=fun w=>by rw[← mul_smul,← map_mul,he]
  have j3:∀(t:av k A Aᵐᵒᵖ) (w:W),E•(t•w)=t•(E•w):=by
-  intro t;refine TensorProduct.induction_on t ?_ ?_ ?_
+  intro t;refine TensorProduct.induction_on (motive:=fun t=>∀ w:W,E•(t•w)=t•(E•w)) t ?_ ?_ ?_
   · intro w;have z:=zero_smul (av k A Aᵐᵒᵖ) (A:=W);rw[z,smul_zero,z]
   · intro a b w;have pk:a⊗ₜ[k]b=(ax a:av k A Aᵐᵒᵖ)*bw b:=by
      change a⊗ₜ[k]b=(a⊗ₜ[k](1:Aᵐᵒᵖ))*((1:A)⊗ₜ[k]b);simp [Algebra.TensorProduct.tmul_mul_tmul]
@@ -7292,8 +7292,8 @@ private theorem gG (k : Type u) [aY k] {A B : Type u} [Ring A] [Algebra k A]
  let fH:=av k A Aᵐᵒᵖ;let pE:W→ₗ[fH]W:=
   {toFun:=fun w=>E1•(E2•w)
    map_add':=fun u v=>by rw[smul_add,smul_add]
-   map_smul':=fun t=>TensorProduct.induction_on t
-    (fun w=>by have z:=zero_smul fH (A:=W);dsimp;rw[z,smul_zero,smul_zero,z])
+   map_smul':=fun t=>TensorProduct.induction_on (motive:=fun t:fH=>∀ x:W,E1•E2•t•x=t•E1•E2•x) t
+    (fun w=>by have z:=zero_smul fH (A:=W);rw[z,smul_zero,smul_zero,z])
     (fun a b w=>by
      have pk:(a⊗ₜ[k]b:fH)=(Algebra.TensorProduct.includeLeftRingHom a:fH) *
        Algebra.TensorProduct.includeRight (eR.symm (eR b)):=by
