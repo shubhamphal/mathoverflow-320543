@@ -4358,7 +4358,7 @@ private theorem gH (k : Type u) [aY k] {aa ad ak al : ℕ}
     have hne:(ai af:(ao Q vL).ix)≠aj aL:=fun hc=>nomatch hc
     exact Pi.single_eq_of_ne (M:=fun _:(ao Q vL).ix=>k) hne (p vL i (aj aL))
    | inr b=>
-    rw[jf b,if_pos (ULift.ext _ _ (Fin.ext (show aa-1+1=aa by omega)))]
+    rw[jf b,if_pos (ULift.ext (Fin.ext (show aa-1+1=aa by omega)))]
     exact Pi.single_eq_same (M:=fun _:(ao Q vL).ix=>k) (aj aL) (p vL i (aj aL))
  · by_cases hvR:v=vR
    · subst hvR;simp only[bO,LinearMap.coe_mk,AddHom.coe_mk,aG,au hne_LR.symm,bI]
@@ -4475,7 +4475,7 @@ private noncomputable def eW (k : Type u) [aY k] {aa ad ak al : ℕ}
      (bE (cN t))))
   else
    have jk:bd (i.1+1) (by omega)=vL:=
-    ULift.ext _ _ (aX (by have:=i.2;dsimp [vL,bd];omega))
+    ULift.ext (aX (by have:=i.2;dsimp [vL,bd];omega))
    have kR:(P→ₗ[A](αL→₀a4 k Q vL)) =(P→ₗ[A](γ (.cS i)→₀aR k ak al aQ tu (.cS i))):=by
     have hg : γ (.cS i)=αL:=dif_neg jP
     change _=(P→ₗ[A](γ (.cS i)→₀a4 k Q (bd (i.1+1) (by omega))))
@@ -7089,7 +7089,7 @@ private theorem fk (k : Type u) [aY k] {aa ad ak al : ℕ}
     (fun a=>by
      cases a with
      | leftLoop r=>
-      rw[en,cb,if_pos (ULift.ext _ _ (Fin.ext (rfl:(0 : ℕ)=0)))]
+      rw[en,cb,if_pos (ULift.ext (Fin.ext (rfl:(0 : ℕ)=0)))]
      | leftStep i=>
       by_cases hi:i.1=0
       · have ha:ChainArr.leftStep i=a0:=ac ce (aX hi);rw[ha,ld w,smul_zero]
@@ -7111,7 +7111,7 @@ private theorem fk (k : Type u) [aY k] {aa ad ak al : ℕ}
      cases a with
      | leftLoop r=>
       have hs:aW k QL (.leftLoop r)=aW k QL (.leftLoop r)*e0:=by
-       rw[bU,if_pos (ULift.ext _ _ (Fin.ext (rfl:(0 : ℕ)=0)))]
+       rw[bU,if_pos (ULift.ext (Fin.ext (rfl:(0 : ℕ)=0)))]
       rw[hs,← en,hw,smul_zero,smul_zero]
      | _=>
       rw[en,cb,am (fun hc=>by
@@ -7421,7 +7421,7 @@ private theorem iv (k : Type u) [aY k] {aa ad q : ℕ} (aQ : 2 ≤ aa) (aV : 2 �
        dsimp [QL,chainQuiver,bd]at this;omega),
       bk,bL,en,bU]
      by_cases hi:i.1=0
-     · rw[if_pos (ULift.ext _ _ (Fin.ext hi))];refine(mu _ ?_ ?_).symm
+     · rw[if_pos (ULift.ext (Fin.ext hi))];refine(mu _ ?_ ?_).symm
        · dsimp only[jy];rw[← kA,gX,a9,if_pos rfl]
        · rw[en,cb,aw (bl _ _ (aX (by
           change i.1+1=1;omega)))]
@@ -7458,7 +7458,7 @@ private theorem iv (k : Type u) [aY k] {aa ad q : ℕ} (aQ : 2 ≤ aa) (aV : 2 �
       bk,bk,bL,cm,← kA _ (aW k QR _),gX,
       bU]
      by_cases hj:j.1=0
-     · rw[if_pos (ULift.ext _ _ (Fin.ext hj)),kA];refine(mj _ ?_ ?_).symm
+     · rw[if_pos (ULift.ext (Fin.ext hj)),kA];refine(mj _ ?_ ?_).symm
        · dsimp only[jC];rw[← kA,en,a9,if_pos rfl]
        · rw[gX,cb,aw (bl _ _ (aX (by
           change j.1+1=1;omega)))]
